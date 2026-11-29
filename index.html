@@ -143,6 +143,11 @@
   .btn{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:500;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;flex:none}
   @media (prefers-color-scheme: dark){ .btn{color:#0e1626} }
   .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical}
+  .req-form .label{margin-top:12px}
+  .req-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .req-link{background:none;border:0;padding:6px 0;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .req-done{color:var(--accent);font-weight:700}
   .fav-store{padding:12px 0;border-top:1px solid var(--line)}
   .fav-head{display:flex;align-items:center;gap:10px}
   .usual{margin:8px 0 4px;padding:8px 10px;font-size:14px}
@@ -230,6 +235,11 @@
       <p class="note" style="margin-top:-4px">お会計のときに提示しているポイントカード。提示分（目安0.5%）を上乗せして計算します。</p>
       <div id="pclist"></div>
     </div>
+    <div class="card hidden" id="reqMethodCard">
+      <h2>ほしい支払い方法がない？</h2>
+      <p class="note" style="margin-top:-4px">追加してほしい支払い方法があれば教えてください。</p>
+      <button class="btn ghost" data-req="支払い方法">支払い方法をリクエスト</button>
+    </div>
   </section>
 
   <footer>
@@ -246,10 +256,33 @@
   </div>
 </div>
 
+<div class="modal hidden" id="reqModal" role="dialog" aria-modal="true" aria-labelledby="req-title">
+  <form class="modal-box req-form" id="reqForm" novalidate>
+    <h2 id="req-title">リクエストを送る</h2>
+    <label class="label" for="req-kind">種類</label>
+    <select id="req-kind" class="store-pick">
+      <option value="お店">追加してほしいお店</option>
+      <option value="支払い方法">追加してほしい支払い方法</option>
+      <option value="情報の間違い">情報の間違い・変更</option>
+    </select>
+    <label class="label" for="req-name" id="req-name-label">お店の名前</label>
+    <input id="req-name" type="text" maxlength="100" autocomplete="off">
+    <label class="label" for="req-memo">ひとこと（任意）</label>
+    <textarea id="req-memo" maxlength="300" rows="3"></textarea>
+    <input class="hp" id="req-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="note" id="req-status" role="status" aria-live="polite"></p>
+    <p class="note" style="font-size:11.5px">お名前・連絡先などの個人情報は書かないでください。返信はできませんが、すべて目を通しています。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button type="button" class="btn ghost" id="req-close">閉じる</button>
+      <button type="submit" class="btn" id="req-send">送信</button>
+    </div>
+  </form>
+</div>
+
 <script src="allocation.js"></script>
 <script>
 /* ============ データ（data.json から読み込み） ============ */
-let CHECKED="", METHODS=[], POINT_CARDS=[], PC_RATE=0.5, STORES=[], RULES=[], NOT_AVAILABLE={}, LOOKUP_URL="";
+let CHECKED="", METHODS=[], POINT_CARDS=[], PC_RATE=0.5, STORES=[], RULES=[], NOT_AVAILABLE={}, LOOKUP_URL="", REQUEST_URL="";
 function loadData(d){
   const idOK = id => typeof id === "string" && /^[a-z][a-z0-9_]*$/.test(id);
   for (const items of [d.methods, d.stores, d.point_cards]){
@@ -260,11 +293,15 @@ function loadData(d){
   METHODS = d.methods; POINT_CARDS = d.point_cards; PC_RATE = d.point_card_rate;
   STORES = d.stores; NOT_AVAILABLE = d.not_available || {};
   LOOKUP_URL = location.origin === "https://sgtkszk7.github.io" ? safeURL(d.lookup_endpoint) : "";
+  // リクエストの送り先（Google Apps Script）。公開版と手元の確認用だけで使う
+  const req = safeURL(d.request_endpoint);
+  REQUEST_URL = req && new URL(req).hostname === "script.google.com" &&
+    (location.origin === "https://sgtkszk7.github.io" || location.hostname === "localhost") ? req : "";
   RULES = d.rules.map(r=>({...r, m:r.method, s:r.store, max:r.rate_max, maxLabel:r.max_label}));
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-11-25.3";
+const APP_VERSION = "2026-11-29.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -782,6 +819,7 @@ function renderUnknown(q){
       const busy = aiBusy===aiKey(q);
       html += `<div class="ai-box"><button class="btn" id="ai-btn" data-ai="${esc(q)}" ${busy?"disabled":""}>${busy?"AIが調べています…":"AIでこのお店を調べる"}</button><span id="ai-status" class="note" style="margin:0">${busy?"30秒〜1分ほどかかります":"使える支払い方法や特典をWebで調べます"}</span></div>`;
     }
+    if (REQUEST_URL) html += `<div class="ai-box"><button class="btn ghost" data-req="お店" data-name="${esc(q)}">このお店をリクエスト</button><span class="note" style="margin:0">追加してほしいお店を送れます</span></div>`;
     html += `</div>`;
   }
   html += `<div class="card"><div class="store-head"><h2>基本還元率ランキング</h2></div>${listHtml(rank(null))}</div>`;
@@ -800,6 +838,45 @@ function showDialog(title, body){
 }
 $("#modal-ok").addEventListener("click", ()=>$("#modal").classList.add("hidden"));
 $("#modal").addEventListener("click", e=>{ if (e.target.id==="modal") $("#modal").classList.add("hidden"); });
+
+/* ============ リクエスト（お店・支払い方法の追加、情報の間違い） ============ */
+const REQ_LABELS = {"お店":["お店の名前","例：〇〇店でよく使う、など"], "支払い方法":["支払い方法の名前","例：〇〇カード、〇〇Pay など"], "情報の間違い":["お店・支払い方法の名前","どこが違っていたか教えてください"]};
+let reqBusy = false;
+function reqKindChanged(){
+  const [label, ph] = REQ_LABELS[$("#req-kind").value] || REQ_LABELS["お店"];
+  $("#req-name-label").textContent = label; $("#req-memo").placeholder = ph;
+}
+function openRequest(kind, name=""){
+  if (!REQUEST_URL) return;
+  $("#req-kind").value = REQ_LABELS[kind] ? kind : "お店"; reqKindChanged();
+  $("#req-name").value = name.slice(0,100); $("#req-memo").value = ""; $("#req-hp").value = "";
+  const st = $("#req-status"); st.textContent = ""; st.className = "note";
+  $("#req-send").disabled = false;
+  $("#reqModal").classList.remove("hidden");
+  (name ? $("#req-memo") : $("#req-name")).focus();
+}
+function closeRequest(){ if (!reqBusy) $("#reqModal").classList.add("hidden"); }
+$("#req-kind").addEventListener("change", reqKindChanged);
+$("#req-close").addEventListener("click", closeRequest);
+$("#reqModal").addEventListener("click", e=>{ if (e.target.id==="reqModal") closeRequest(); });
+$("#reqForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if (reqBusy || !REQUEST_URL) return;
+  const st = $("#req-status"), name = $("#req-name").value.trim();
+  if (!name){ st.textContent = "名前を入力してください。"; st.className = "note"; st.style.color = "var(--warn)"; $("#req-name").focus(); return; }
+  reqBusy = true; $("#req-send").disabled = true; st.style.color = ""; st.textContent = "送信しています…";
+  try {
+    const r = await fetch(REQUEST_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({kind:$("#req-kind").value, name, memo:$("#req-memo").value.trim().slice(0,300), website:$("#req-hp").value, version:APP_VERSION})});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok || !d.ok) throw new Error(d.error === "busy" ? "ただいま混み合っています。少し時間をおいて送ってください。" : "送信できませんでした。");
+    st.textContent = "送信しました。ありがとうございます！"; st.className = "note req-done";
+    $("#req-name").value = ""; $("#req-memo").value = "";
+  } catch(err){
+    st.textContent = (err && err.message && !/fetch|network/i.test(err.message)) ? err.message : "送信できませんでした。通信状況を確認して、もう一度お試しください。";
+    st.style.color = "var(--warn)"; $("#req-send").disabled = false;
+  } finally { reqBusy = false; }
+});
 
 async function lookupAI(q){
   if (!LOOKUP_URL || aiBusy) return;
@@ -844,7 +921,8 @@ function storeDetailHtml(s){
       <button data-app="${s.id}" data-v="1" class="${appShown(s)?"on":""}">する</button>
       <button data-app="${s.id}" data-v="0" class="${appShown(s)?"":"on"}">しない</button></div>` : "";
   const usual = state.usual[s.id] ? `<div class="usual-box">${favLines(s)}</div>` : "";
-  return `${scenarios}${ownNote}${appSel}${usual}${listHtml(rank(s))}`;
+  const report = REQUEST_URL ? `<div style="text-align:right"><button class="req-link" data-req="情報の間違い" data-name="${esc(s.name)}">情報の間違いを報告</button></div>` : "";
+  return `${scenarios}${ownNote}${appSel}${usual}${listHtml(rank(s))}${report}`;
 }
 // ctx：どの一覧の行か（fav＝よく行くお店、q＝検索結果、cat＝ジャンル別）。同じお店が2か所にあっても、押した方だけ開く
 function rowHtml(s, ctx="cat"){
@@ -954,6 +1032,7 @@ function renderMethods(){
     }
   }
   $("#methodlist").innerHTML = html;
+  $("#reqMethodCard").classList[REQUEST_URL ? "remove" : "add"]("hidden");
   renderPrio();
   $("#pclist").innerHTML = POINT_CARDS.map(p=>`<div class="method"><input type="checkbox" data-pc="${p.id}" ${state.pcs.includes(p.id)?"checked":""}><div class="grow"><div class="mname">${esc(p.name)}</div></div></div>`).join("");
 }
@@ -1064,6 +1143,7 @@ $("#tab-list").addEventListener("click", e=>{
   const el = e.target.closest("button"); if (!el) return;
   const ds = el.dataset;
   if (ds.ai) lookupAI(ds.ai);
+  if (ds.req) openRequest(ds.req, ds.name || "");
   if (ds.app){ state.app[ds.app] = ds.v==="1"; save(); keepPlace(el, renderList); }
   if (ds.star){
     state.favs = state.favs.includes(ds.star) ? state.favs.filter(x=>x!==ds.star) : [...state.favs, ds.star];
@@ -1104,6 +1184,7 @@ $("#methodlist").addEventListener("input", e=>{
   const id = e.target.dataset.ov;
   if (id){ if (e.target.value==="") delete state.overrides[id]; else if(validNumber(e.target.value,100)) state.overrides[id]=e.target.value; save(); }
 });
+$("#reqMethodCard").addEventListener("click", e=>{ const b=e.target.closest("button[data-req]"); if (b) openRequest(b.dataset.req); });
 $("#prioList").addEventListener("click", e=>{
   const b = e.target.closest("button[data-prio]"); if (!b) return;
   const pts = pointList(), i = pts.indexOf(b.dataset.prio), j = i + Number(b.dataset.dir);

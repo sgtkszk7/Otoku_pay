@@ -1,5 +1,6 @@
 {
   "lookup_endpoint": "",
+  "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
   "updated": "2026-11-23",
   "checked_label": "2026年11月確認",
   "point_card_rate": 0.5,
