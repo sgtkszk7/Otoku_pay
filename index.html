@@ -237,7 +237,7 @@
     </div>
     <div class="card hidden" id="reqMethodCard">
       <h2>お店・支払い方法のリクエスト</h2>
-      <p class="note" style="margin-top:-4px">追加してほしいお店や支払い方法、情報の間違いがあれば送ってください。</p>
+      <p class="note" style="margin-top:-4px">追加してほしいお店や支払い方法、情報の間違いがあれば送ってください。内容を検討したうえで反映します（すべてには対応できない場合があります）。</p>
       <div style="display:grid;gap:8px">
         <button class="btn ghost" data-req="お店">お店をリクエスト</button>
         <button class="btn ghost" data-req="支払い方法">支払い方法をリクエスト</button>
@@ -275,7 +275,7 @@
     <textarea id="req-memo" maxlength="300" rows="3"></textarea>
     <input class="hp" id="req-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="note" id="req-status" role="status" aria-live="polite"></p>
-    <p class="note" style="font-size:11.5px">お名前・連絡先などの個人情報は書かないでください。返信はできませんが、すべて目を通しています。</p>
+    <p class="note" style="font-size:11.5px">いただいたリクエストは、内容を確認・検討したうえで反映を判断します。すべてのご要望にお応えできるとは限りませんので、あらかじめご了承ください。個別の返信は行っていません。<br>お名前・連絡先などの個人情報は書かないでください。</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
       <button type="button" class="btn ghost" id="req-close">閉じる</button>
       <button type="submit" class="btn" id="req-send">送信</button>
@@ -305,7 +305,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-11-29.2";
+const APP_VERSION = "2026-11-29.3";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -874,7 +874,7 @@ $("#reqForm").addEventListener("submit", async e=>{
       body: JSON.stringify({kind:$("#req-kind").value, name, memo:$("#req-memo").value.trim().slice(0,300), website:$("#req-hp").value, version:APP_VERSION})});
     const d = await r.json().catch(()=>({}));
     if (!r.ok || !d.ok) throw new Error(d.error === "busy" ? "ただいま混み合っています。少し時間をおいて送ってください。" : "送信できませんでした。");
-    st.textContent = "送信しました。ありがとうございます！"; st.className = "note req-done";
+    st.textContent = "送信しました。ありがとうございます！内容を確認して、反映を検討します。"; st.className = "note req-done";
     $("#req-name").value = ""; $("#req-memo").value = "";
   } catch(err){
     // 通信エラー（Safariは「Load failed」、Chromeは「Failed to fetch」）は共通の文言にする
