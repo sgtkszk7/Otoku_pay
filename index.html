@@ -236,9 +236,13 @@
       <div id="pclist"></div>
     </div>
     <div class="card hidden" id="reqMethodCard">
-      <h2>ほしい支払い方法がない？</h2>
-      <p class="note" style="margin-top:-4px">追加してほしい支払い方法があれば教えてください。</p>
-      <button class="btn ghost" data-req="支払い方法">支払い方法をリクエスト</button>
+      <h2>お店・支払い方法のリクエスト</h2>
+      <p class="note" style="margin-top:-4px">追加してほしいお店や支払い方法、情報の間違いがあれば送ってください。</p>
+      <div style="display:grid;gap:8px">
+        <button class="btn ghost" data-req="お店">お店をリクエスト</button>
+        <button class="btn ghost" data-req="支払い方法">支払い方法をリクエスト</button>
+        <button class="btn ghost" data-req="情報の間違い">間違いを報告</button>
+      </div>
     </div>
   </section>
 
@@ -301,7 +305,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-11-29.1";
+const APP_VERSION = "2026-11-29.2";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -873,7 +877,8 @@ $("#reqForm").addEventListener("submit", async e=>{
     st.textContent = "送信しました。ありがとうございます！"; st.className = "note req-done";
     $("#req-name").value = ""; $("#req-memo").value = "";
   } catch(err){
-    st.textContent = (err && err.message && !/fetch|network/i.test(err.message)) ? err.message : "送信できませんでした。通信状況を確認して、もう一度お試しください。";
+    // 通信エラー（Safariは「Load failed」、Chromeは「Failed to fetch」）は共通の文言にする
+    st.textContent = (err instanceof TypeError || !err?.message) ? "送信できませんでした。通信状況を確認して、もう一度お試しください。" : err.message;
     st.style.color = "var(--warn)"; $("#req-send").disabled = false;
   } finally { reqBusy = false; }
 });

@@ -46,3 +46,9 @@ function safe(s) {
 function out(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
+
+// 動作確認用：エディタ上部の関数選択で「testRequest」を選んで「実行」すると、テスト行が1行追加されます
+function testRequest() {
+  const res = doPost({ postData: { contents: JSON.stringify({ kind: 'お店', name: '（動作確認）', memo: 'エディタから実行。削除してOK', version: 'test' }) } });
+  Logger.log(res.getContent());
+}
