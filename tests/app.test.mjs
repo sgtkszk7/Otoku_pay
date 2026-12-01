@@ -102,3 +102,15 @@ test("Rakuten Ichiba adds weekday and 5/0-day bonuses only on those dates and no
   assert.equal(r("rakuten_premium","2026-12-10"),5);   // 木曜かつ10日
   assert.equal(run('rank(shop("rakuten_ichiba"),activeMethods(),"2026-12-10",true).find(x=>x.m.id==="rakuten_premium").rate'),3);
 });
+
+test("scheduled base-rate changes and store point-up days apply only from their dates",()=>{
+  const run=app({methods:["dcard","waon","aeon_card"]});
+  const r=(s,id,d)=>run(`rank(shop("${s}"),activeMethods(),"${d}").find(x=>x.m.id==="${id}").rate`);
+  const b=d=>run(`rank(null,activeMethods(),"${d}").find(x=>x.m.id==="dcard").rate`);
+  assert.equal(b("2026-12-31"),1);
+  assert.equal(b("2027-01-01"),0.5);
+  assert.equal(r("mybasket","waon","2026-12-02"),1.5);   // WAON 1%＋イオンカードからのチャージ0.5%
+  assert.equal(r("mybasket","waon","2026-12-20"),3);
+  assert.equal(r("mybasket","aeon_card","2026-12-15"),1);
+  assert.equal(r("mybasket","aeon_card","2026-12-30"),2.5);
+});
