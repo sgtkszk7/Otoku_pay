@@ -1,7 +1,7 @@
 {
   "lookup_endpoint": "",
   "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
-  "updated": "2026-11-23",
+  "updated": "2026-12-12",
   "checked_label": "2026年11月確認",
   "point_card_rate": 0.5,
   "methods": [
@@ -177,7 +177,7 @@
         "docomo.ne.jp"
       ],
       "annual_fee_yen": 0,
-      "note": "2027年1月利用分から、通常の還元率は1%→0.5%に下がる予定（2027年5月利用分からはスマホのタッチ決済なら1%）。年1回も使わないと年会費1,650円（2028年2月の引き落としから）。",
+      "note": "2027年1月利用分から、通常の還元率は1%→0.5%に下がる予定（2027年5月利用分からはスマホのタッチ決済なら1%）。年1回も使わないと年会費1,650円（2028年2月の引き落としから）。 d払いの支払い元をdカードにすれば、改定後もdカード側は200円ごとに2ポイント（1%）のままです。",
       "base_changes": [
         {
           "from": "2027-01-01",
@@ -311,7 +311,7 @@
       "group": "QR・スマホ決済",
       "base": 0.5,
       "point": "dポイント",
-      "note": "ランクやdカード設定で上乗せあり。2026年9月から特典の月上限は一律200pt。",
+      "note": "ランクやdカード設定で上乗せあり。2026年9月から特典の月上限は一律200pt。 支払い元をdカードにすると、2027年1月以降もdカード側は1%（通常のdカード払いは0.5%に下がります）。",
       "src": "https://service.smt.docomo.ne.jp/keitai_payment/topics/dcard/",
       "official_domains": [
         "docomo.ne.jp"
@@ -980,7 +980,8 @@
       "official_domains": [
         "welcia.co.jp",
         "welcia-yakkyoku.co.jp"
-      ]
+      ],
+      "note": "ウエルシアで貯まるポイントの中心はWAON POINTで、Vポイントカードの提示でも別に貯まります（ウエルシアメンバー登録で両方）。毎月20日のお客様感謝デーはWAON POINTを1.5倍の価値で使えますが、2026年11月20日から1日に使える上限が5,000ポイントになりました。"
     },
     {
       "id": "tomods",
@@ -2305,6 +2306,27 @@
       ],
       "note": "20日・30日は5倍（2.5%）、10日は10倍（5%）のWAON POINT。ポイントアップデーは首都圏のまいばすけっとのみで、ほかの倍率企画とは併用できません（高い方が適用）。",
       "src": "https://www.mybasket.co.jp/service/point/"
+    },
+    {
+      "method": "rakuten_card",
+      "store": "amazon",
+      "rate": 1,
+      "label": "",
+      "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
+    },
+    {
+      "method": "rakuten_gold",
+      "store": "amazon",
+      "rate": 1,
+      "label": "",
+      "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
+    },
+    {
+      "method": "rakuten_premium",
+      "store": "amazon",
+      "rate": 1,
+      "label": "",
+      "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
     }
   ],
   "not_available": {
