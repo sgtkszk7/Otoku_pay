@@ -114,3 +114,10 @@ test("scheduled base-rate changes and store point-up days apply only from their 
   assert.equal(r("mybasket","aeon_card","2026-12-15"),1);
   assert.equal(r("mybasket","aeon_card","2026-12-30"),2.5);
 });
+
+test("inline max-rate labels do not repeat the headline rate",()=>{
+  const run=app({methods:["seven_plus"]});
+  const parts=JSON.parse(run('JSON.stringify(rank(shop("seven"),activeMethods(),"2026-12-17").find(x=>x.m.id==="seven_plus").parts.map(p=>p.t))'));
+  assert.ok(parts.includes("7iD登録が条件・セブン銀行引落で最大11.0%"));
+  assert.ok(!parts.some(t=>t.includes("最低")));
+});

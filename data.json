@@ -1500,20 +1500,22 @@
       "method": "seven_plus",
       "store": "seven",
       "rate": 10,
-      "label": "7iD登録で10%",
+      "label": "7iD登録が条件",
       "note": "7iDにカードを登録すると、セブン‐イレブンのクレジット払いで10%（nanacoポイント9.5%＋セブンマイル0.5%）。引落口座をセブン銀行にすると+1%で最大11%。税金・公共料金など一部対象外。 たばこ、7NOW、QUICPay、VisaブランドのApple Payは対象外（0.5%）。Apple Pay・Google Payのクレジットカードのタッチ決済は対象です。nanacoポイントは月50,000ポイントまで。",
       "rate_max": 11,
-      "max_label": "セブン銀行引落で"
+      "max_label": "セブン銀行引落で",
+      "max_inline": true
     },
     {
       "method": "nanaco_credit",
       "store": "seven",
       "rate": 10,
-      "label": "7iD登録で10%",
+      "label": "7iD登録が条件",
       "rate_max": 11,
       "max_label": "セブン銀行引落で",
       "note": "7iDに登録しないと3%。登録すると10%（nanacoポイント9.5%＋セブンマイル0.5%）、引落口座をセブン銀行にすると+1%で最大11%。税金・公共料金のレジ払いは対象外。",
-      "src": "https://www.nanaco-net.jp/cp/cp_nanaco01.html"
+      "src": "https://www.nanaco-net.jp/cp/cp_nanaco01.html",
+      "max_inline": true
     },
     {
       "method": "jcb_w",

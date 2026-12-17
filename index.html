@@ -122,7 +122,11 @@
   details.more-rows > summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);padding:12px 0;text-align:center}
   details.more-rows > summary::-webkit-details-marker{display:none}
   details.more-rows > summary::after{content:" ▼";font-size:10px}
-  details.more-rows[open] > summary{display:none}
+  details.more-rows[open] > summary{order:2}
+  details.more-rows[open] > summary::after{content:" ▲"}
+  details.more-rows[open]{display:flex;flex-direction:column}
+  details.more-rows .when-open, details.more-rows[open] .when-closed{display:none}
+  details.more-rows[open] .when-open{display:inline}
   details.note > summary::-webkit-details-marker{display:none}
   details.note > summary::after{content:"▾";font-size:12px;text-decoration:none}
   details.note[open] > summary::after{content:"▴"}
@@ -309,7 +313,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-17.1";
+const APP_VERSION = "2026-12-17.2";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -639,7 +643,7 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
       else if (rule.override){ parts = [{t:rule.label, cls:"warn"}]; rate = rule.rate; }
       else if (rule.rate > base){
         // 条件しだいで上がるもの（楽天市場のSPUなど）は「最低◯%〜すべて達成で最大◯%」
-        parts = [{t: rule.max ? `${rule.label}：最低${fmt(rule.rate)}%〜すべて達成で最大${fmt(rule.max)}%` : /[0-9]%/.test(rule.label) ? rule.label : `${rule.label} ${fmt(rule.rate)}%`, cls:"boost"}];
+        parts = [{t: rule.max && rule.max_inline ? `${rule.label}・${rule.maxLabel||"条件達成で"}最大${fmt(rule.max)}%` : rule.max ? `${rule.label}：最低${fmt(rule.rate)}%〜すべて達成で最大${fmt(rule.max)}%` : /[0-9]%/.test(rule.label) ? rule.label : `${rule.label} ${fmt(rule.rate)}%`, cls:"boost"}];
         rate = rule.rate;
       }
       else if (!rule.benefit && rule.label) parts.push({t:rule.label, cls:"boost"});
@@ -748,7 +752,12 @@ function amountLabel(r, amt){
   return "約"+n+"pt";
 }
 const SHOW_TOP = 3;  // お店のランキングで最初から見せる数（残りは「ほかの支払い方法」にたたむ）
-function listHtml(ranking){
+const moreOpen = new Set();  // 「ほかの支払い方法」を開いているお店（金額を変えて描き直しても開いたままにする）
+document.addEventListener("toggle", e=>{
+  const d = e.target;
+  if (d.matches?.("details.more-rows") && d.dataset.key){ d.open ? moreOpen.add(d.dataset.key) : moreOpen.delete(d.dataset.key); }
+}, true);
+function listHtml(ranking, key=""){
   const amt = Math.max(0, Number($("#amt").value)||0);
   if (!ranking.length) return `<div class="empty">このお店で使える支払い方法が登録されていません。</div>`;
   const rows = ranking.map((r,i)=>{
@@ -772,7 +781,7 @@ function listHtml(ranking){
   });
   if (rows.length <= SHOW_TOP + 1) return rows.join("");
   return rows.slice(0, SHOW_TOP).join("")
-    + `<details class="more-rows"><summary>ほかの支払い方法（${rows.length - SHOW_TOP}件）</summary>${rows.slice(SHOW_TOP).join("")}</details>`;
+    + `<details class="more-rows" data-key="${esc(key)}" ${key && moreOpen.has(key) ? "open" : ""}><summary><span class="when-closed">ほかの支払い方法（${rows.length - SHOW_TOP}件）</span><span class="when-open">上位3件だけにたたむ</span></summary>${rows.slice(SHOW_TOP).join("")}</details>`;
 }
 
 const NOT_REGISTERED = `<div class="banner info">支払い方法がまだ登録されていないので、すべての支払い方法で比べています。「支払い方法」タブで自分のものを選ぶと、あなた専用のランキングになります。</div>`;
@@ -934,7 +943,7 @@ function scenarioPicker(s){
   return '<label>比較条件 <select class="store-pick" data-scenario="'+s.id+'">'+s.scenarios.map(x=>
     '<option value="'+esc(x.id)+'" '+(x===scenarioOf(s)?"selected":"")+'>'+esc(x.label)+'</option>').join("")+'</select></label>';
 }
-function storeDetailHtml(s){
+function storeDetailHtml(s, key=""){
   const op = s.own_points;
   const scenarios = scenarioPicker(s);
   const ownNote = (s.note ? `<p class="note" style="margin-top:0">${esc(s.note)}</p>` : "")
@@ -944,7 +953,7 @@ function storeDetailHtml(s){
       <button data-app="${s.id}" data-v="0" class="${appShown(s)?"":"on"}">しない</button></div>` : "";
   const usual = state.usual[s.id] ? `<div class="usual-box">${favLines(s)}</div>` : "";
   const report = REQUEST_URL ? `<div style="text-align:right"><button class="req-link" data-req="情報の間違い" data-name="${esc(s.name)}">情報の間違いを報告</button></div>` : "";
-  return `${scenarios}${ownNote}${appSel}${usual}${listHtml(rank(s))}${report}`;
+  return `${scenarios}${ownNote}${appSel}${usual}${listHtml(rank(s), key)}${report}`;
 }
 // ctx：どの一覧の行か（fav＝よく行くお店、q＝検索結果、cat＝ジャンル別）。同じお店が2か所にあっても、押した方だけ開く
 function rowHtml(s, ctx="cat"){
@@ -974,7 +983,7 @@ function rowHtml(s, ctx="cat"){
         ? `<button class="more" data-toggle="${key}" tabindex="-1" aria-hidden="true">${open?"閉じる":"詳細"}<span class="chev">›</span></button>`
         : `<button class="chev-btn" data-toggle="${key}" tabindex="-1" aria-hidden="true"><span class="chev">›</span></button>`}
     </div>
-    ${open ? `<div class="srow-detail">${storeDetailHtml(s)}</div>` : ""}
+    ${open ? `<div class="srow-detail">${storeDetailHtml(s, key)}</div>` : ""}
   </div>`;
 }
 function renderList(){
@@ -1189,13 +1198,14 @@ $("#tab-list").addEventListener("click", e=>{
     } else keepPlace(el, renderList);
   }
   if (ds.jump && ds.jump !== activeJump){
-    // ジャンルを切り替える。ボタンの位置が画面上で動かないように、一覧の先頭に合わせる
+    // ジャンルを切り替える。ボタンが画面上部に貼り付いているときは、新しい一覧の先頭がボタンの下に来るように戻す
+    const bar = $("#jump"), pinned = bar.getBoundingClientRect().top <= 1, jumpX = bar.scrollLeft;
     activeJump = ds.jump;
-    const jumpX = $("#jump").scrollLeft;
     renderList();
-    $("#jump").scrollLeft = jumpX;
-    const bar = $("#jump"), top = bar.getBoundingClientRect().top;
-    if (top < 0 || bar.offsetTop < window.scrollY) window.scrollTo({top: bar.offsetTop, behavior:"auto"});
+    bar.scrollLeft = jumpX;
+    const sec = $("#storeList .section");
+    if (pinned && sec){ sec.style.scrollMarginTop = (bar.offsetHeight + 8) + "px"; sec.scrollIntoView({block:"start"}); }
+    bar.querySelector("button.on")?.focus({preventScroll:true});
   }
 });
 $("#methodlist").addEventListener("change", e=>{
@@ -1259,7 +1269,9 @@ $("#favlist").addEventListener("click", e=>{
   if (o){
     // お店タブの、そのお店の行を開いて表示
     const st = STORES.find(x=>x.name===o.dataset.open);
-    $("#q").value = ""; if (st) openIds.add(`fav:${st.id}`);
+    if (!st) return;
+    // ジャンルごとの表示になったので、そのお店がいる「よく行く」に切り替えてから開く
+    $("#q").value = ""; activeJump = "sec-fav"; openIds.add(`fav:${st.id}`);
     showTab("list");
     const row = st && document.getElementById(`row-fav-${st.id}`);
     if (row) row.scrollIntoView({behavior:"smooth", block:"center"});
