@@ -309,7 +309,8 @@
         "rakuten-card.co.jp"
       ],
       "annual_fee_yen": 0,
-      "short": "楽天ペイ"
+      "short": "楽天ペイ",
+      "list_note": "条件達成時"
     },
     {
       "id": "dbarai",
@@ -364,7 +365,8 @@
           "mybasket": 1,
           "welcia": 1
         }
-      }
+      },
+      "list_note": "月2万円まで"
     },
     {
       "id": "suica",

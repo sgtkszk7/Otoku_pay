@@ -117,6 +117,7 @@
   .note a{color:var(--accent)}
   details.note{margin-top:2px}
   .unit{font-size:.6em;margin-left:1px}
+  .rank .rate{max-width:42vw}
   details.note > summary{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:6px 0;min-height:28px;text-decoration:underline;text-underline-offset:3px}
   details.more-rows{margin-top:4px;border-top:1px solid var(--line)}
   details.more-rows > summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);padding:12px 0;text-align:center}
@@ -132,6 +133,8 @@
   details.note[open] > summary::after{content:"▴"}
   details.note[open] > summary{margin-bottom:6px}
   details.note > div{line-height:1.6}
+  .fav-open{flex:1;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+  .srow-note{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:2px}
   .srow-cond{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-top:3px}
   .banner{font-size:13px;border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--warn-soft);color:var(--warn)}
   .info{background:var(--accent-soft);color:var(--accent)}
@@ -193,13 +196,13 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button data-tab="list" class="on" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 13v7h13v-7"/><path d="M10 20v-4h4v4"/></svg>お店</button>
-    <button data-tab="review" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-4"/><path d="M11 16V8"/><path d="M16 16v-6"/><path d="M5 9l5-4 4 3 5-4"/></svg>見直し</button>
-    <button data-tab="methods" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>支払い方法</button>
+    <button data-tab="list" class="on" role="tab" id="tabbtn-list" aria-controls="tab-list" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 13v7h13v-7"/><path d="M10 20v-4h4v4"/></svg>お店</button>
+    <button data-tab="review" role="tab" id="tabbtn-review" aria-controls="tab-review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-4"/><path d="M11 16V8"/><path d="M16 16v-6"/><path d="M5 9l5-4 4 3 5-4"/></svg>見直し</button>
+    <button data-tab="methods" role="tab" id="tabbtn-methods" aria-controls="tab-methods" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>支払い方法</button>
   </nav>
 
   <!-- お店（全店一覧） -->
-  <section id="tab-list">
+  <section id="tab-list" role="tabpanel" aria-labelledby="tabbtn-list">
     <div class="card">
       <label class="label" for="q">お店を探す</label>
       <input id="q" type="search" placeholder="店名で絞り込み（例：マック、スタバ）" autocomplete="off">
@@ -214,7 +217,7 @@
   </section>
 
   <!-- 見直し（よく行くお店の金額・いつもの払い方・試算） -->
-  <section id="tab-review" class="hidden">
+  <section id="tab-review" class="hidden" role="tabpanel" aria-labelledby="tabbtn-review">
     <div class="card">
       <h2>よく行くお店</h2>
       <p class="note" style="margin-top:-4px">「お店」タブの☆でも追加できます。月にだいたい使う金額と、いつもの払い方を入れると、今との差や、もっとおトクな支払い方法がないかを試算します。</p>
@@ -230,7 +233,7 @@
   </section>
 
   <!-- 支払い方法 -->
-  <section id="tab-methods" class="hidden">
+  <section id="tab-methods" class="hidden" role="tabpanel" aria-labelledby="tabbtn-methods">
     <div class="banner info">ふだん使っている支払い方法にチェックを入れてください。還元率は基本の払い方に限って上書きできます。カード現物など個別に設定された払い方は、その専用率で計算します。<br>QUICPay・iD・Apple Payなどで払う場合は、つながっているクレジットカードを選んでください（ポイントはそのカードの分です）。<br>※ カード番号などは入力しません。この端末のブラウザにだけ保存されます。</div>
     <div class="card" id="methodlist"></div>
     <div class="card">
@@ -313,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-17.2";
+const APP_VERSION = "2026-12-17.3";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -736,7 +739,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;"
 
 function rateLabel(r){
   if (r.unsure) return "未確認";
-  if (r.kind==="relative") return "商品表示率 " + (r.rate>=0?"+":"−") + fmt(Math.abs(r.rate)) + "%ポイント";
+  // ジョーシンなど、ポイント率が商品ごとに違うお店は「商品の表示率との差」を短く出す
+  if (r.kind==="relative") return (Math.abs(r.rate) < 0.005 ? "±0" : (r.rate>0?"+":"−") + fmt(Math.abs(r.rate))) + '%<small class="unit">表示率比</small>';
   return fmt(r.rate) + (r.kind==="discount" ? '%<small class="unit">引き</small>' : "%");
 }
 function amountLabel(r, amt){
@@ -827,14 +831,14 @@ function renderUnknown(q){
   const res = aiCached(q);
   if (res && res.blocked){
     html += `<div class="banner">${esc(blockedMessage(res))}</div>`;
-    html += `<div class="card"><div class="store-head"><h2>基本還元率ランキング</h2></div>${listHtml(rank(null))}</div>`;
+    html += `<div class="card"><div class="store-head"><h2>基本還元率ランキング</h2></div>${listHtml(rank(null), "unknown:"+aiKey(q))}</div>`;
     $("#result").innerHTML = html; return;
   }
   if (res && res.found){
     html += `<div class="banner info">AIがWeb検索で調べた結果です（${esc(res.checked_at)}時点）。使えるかどうかや還元率は、お店や各社の公式情報で確認してください。</div>`;
     html += `<div class="card"><div class="store-head"><h2>${esc(res.store_name)}</h2><span class="cat">${esc(res.category||"AIで調査")}</span></div>`;
     if (res.summary) html += `<p class="note" style="margin-top:0">${esc(res.summary)}</p>`;
-    html += listHtml(rankAI(res));
+    html += listHtml(rankAI(res), "ai:"+aiKey(q));
     if (res.sources.length){
       html += `<div class="sources">参考にしたページ：${res.sources.map(s=>sourceLink(s.url,s.title)).filter(Boolean).map(a=>`<div>・${a}</div>`).join("")}</div>`;
     }
@@ -852,7 +856,7 @@ function renderUnknown(q){
     if (REQUEST_URL) html += `<div class="ai-box"><button class="btn ghost" data-req="お店" data-name="${esc(q)}">このお店をリクエスト</button><span class="note" style="margin:0">追加してほしいお店を送れます</span></div>`;
     html += `</div>`;
   }
-  html += `<div class="card"><div class="store-head"><h2>基本還元率ランキング</h2></div>${listHtml(rank(null))}</div>`;
+  html += `<div class="card"><div class="store-head"><h2>基本還元率ランキング</h2></div>${listHtml(rank(null), "unknown:"+aiKey(q))}</div>`;
   $("#result").innerHTML = html;
 }
 
@@ -975,7 +979,7 @@ function rowHtml(s, ctx="cat"){
         <span class="mname">${esc(s.name)}</span>
         <span class="srow-best">${!top ? "確認済みの払い方がありません"
           : s.own_points && s.own_points.relative ? `1位 ${esc(top.m.short||top.m.name)}（ポイント率は商品ごと）`
-          : `1位 ${esc(top.m.short||top.m.name)} <b>${rateLabel(top)}</b>${top.upto ? `（${esc(top.upto.label)}最大${fmt(top.upto.rate)}%）` : ""}`}</span>
+          : `1位 ${esc(top.m.short||top.m.name)} <b>${rateLabel(top)}</b>${top.m.list_note && !top.upto ? `<small class="srow-note">（${esc(top.m.list_note)}）</small>` : ""}${top.upto ? `（${esc(top.upto.label)}最大${fmt(top.upto.rate)}%）` : ""}`}</span>
         ${top && top.how && top.how.length ? `<span class="srow-how">${esc(top.how.join("＋"))}</span>` : ""}
         ${gain}
       </button>
@@ -1064,7 +1068,7 @@ function renderMethods(){
       </div>`;
     }
   }
-  html += `<div style="text-align:center;margin-top:6px"><button class="req-link" data-ovtoggle="1">${showOv ? "手動の入力欄を閉じる" : "還元率を手動で変える"}</button></div>`;
+  html += `<div style="text-align:center;margin-top:6px"><button class="req-link" data-ovtoggle="1" aria-expanded="${showOv}">${showOv ? "手動の入力欄を閉じる" : "還元率を手動で変える"}</button></div>`;
   $("#methodlist").innerHTML = html;
   $("#reqMethodCard").classList[REQUEST_URL ? "remove" : "add"]("hidden");
   renderPrio();
@@ -1130,7 +1134,7 @@ function renderFavs(){
       `<option value="${esc(o.value)}" ${cur===o.value?"selected":""}>${esc(o.label)}</option>`).join("");
     return `<div class="fav-store">
       <div class="fav-head">
-        <div class="mname" style="cursor:pointer;flex:1" data-open="${esc(s.name)}">${esc(s.name)}</div>
+        <button type="button" class="mname fav-open" data-open="${esc(s.name)}" aria-label="${esc(s.name)}のランキングを開く">${esc(s.name)}</button>
         <label class="spend">月<input type="number" min="0" step="1000" data-spend="${id}" value="${spendOf(id)}" aria-label="${esc(s.name)}の月の利用額">円</label>
         <button class="x" data-del="${id}" aria-label="${esc(s.name)}を削除">×</button>
       </div>
@@ -1149,7 +1153,7 @@ document.addEventListener("change", e=>{
 /* ============ イベント ============ */
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 function showTab(t){
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
+  document.querySelectorAll("nav.tabs button").forEach(b=>{ b.classList.toggle("on", b.dataset.tab===t); b.setAttribute?.("aria-selected", String(b.dataset.tab===t)); });
   ["list","review","methods"].forEach(x=>$("#tab-"+x).classList.toggle("hidden", x!==t));
   if (t==="review") renderFavs();
   if (t==="list") renderList();
@@ -1219,7 +1223,12 @@ $("#methodlist").addEventListener("change", e=>{
   if (ch){ state.charge[ch] = e.target.value; save(); }
 });
 $("#methodlist").addEventListener("click", e=>{
-  if (e.target.closest("[data-ovtoggle]")){ showOv = !showOv; renderMethods(); }
+  if (e.target.closest("[data-ovtoggle]")){
+    showOv = !showOv; renderMethods();
+    // 開いたら最初の入力欄へ、閉じたらボタンへフォーカスを戻す（どこに出たか分かるように）
+    const f = showOv ? $("#methodlist input[data-ov]") : $("#methodlist [data-ovtoggle]");
+    f?.focus(); if (showOv) f?.scrollIntoView({block:"center"});
+  }
 });
 $("#methodlist").addEventListener("input", e=>{
   const id = e.target.dataset.ov;
