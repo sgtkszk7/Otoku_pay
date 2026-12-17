@@ -115,12 +115,17 @@
   .sources a{color:var(--accent);word-break:break-all}
   .note{font-size:12.5px;color:var(--muted);margin-top:6px}
   .note a{color:var(--accent)}
-  details.note{margin-top:8px}
+  details.note{margin-top:2px}
   .unit{font-size:.6em;margin-left:1px}
-  details.note > summary{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:999px;padding:5px 12px;min-height:32px}
+  details.note > summary{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;list-style:none;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:6px 0;min-height:28px;text-decoration:underline;text-underline-offset:3px}
+  details.more-rows{margin-top:4px;border-top:1px solid var(--line)}
+  details.more-rows > summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--accent);padding:12px 0;text-align:center}
+  details.more-rows > summary::-webkit-details-marker{display:none}
+  details.more-rows > summary::after{content:" ▼";font-size:10px}
+  details.more-rows[open] > summary{display:none}
   details.note > summary::-webkit-details-marker{display:none}
-  details.note > summary::after{content:"▼";font-size:10px}
-  details.note[open] > summary::after{content:"▲"}
+  details.note > summary::after{content:"▾";font-size:12px;text-decoration:none}
+  details.note[open] > summary::after{content:"▴"}
   details.note[open] > summary{margin-bottom:6px}
   details.note > div{line-height:1.6}
   .srow-cond{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-top:3px}
@@ -194,13 +199,12 @@
     <div class="card">
       <label class="label" for="q">お店を探す</label>
       <input id="q" type="search" placeholder="店名で絞り込み（例：マック、スタバ）" autocomplete="off">
-      <p class="hint">※ リストにないお店は、全国チェーンならAIで調べられます。</p>
       <div class="row" style="margin-top:10px">
         <label class="label" for="amt" style="margin:0;flex:1">お会計の金額（ポイント数の目安）</label>
         <input id="amt" class="amount" type="number" min="0" step="100" value="1000"><span>円</span>
       </div>
     </div>
-    <nav class="jump" id="jump" aria-label="ジャンルへ移動"></nav>
+    <nav class="jump" id="jump" aria-label="表示するジャンル"></nav>
     <div id="storeList"></div>
     <div id="result"></div>
   </section>
@@ -305,7 +309,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-02.1";
+const APP_VERSION = "2026-12-17.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -635,7 +639,7 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
       else if (rule.override){ parts = [{t:rule.label, cls:"warn"}]; rate = rule.rate; }
       else if (rule.rate > base){
         // 条件しだいで上がるもの（楽天市場のSPUなど）は「最低◯%〜すべて達成で最大◯%」
-        parts = [{t: rule.max ? `${rule.label}：最低${fmt(rule.rate)}%〜すべて達成で最大${fmt(rule.max)}%` : `${rule.label} ${fmt(rule.rate)}%`, cls:"boost"}];
+        parts = [{t: rule.max ? `${rule.label}：最低${fmt(rule.rate)}%〜すべて達成で最大${fmt(rule.max)}%` : /[0-9]%/.test(rule.label) ? rule.label : `${rule.label} ${fmt(rule.rate)}%`, cls:"boost"}];
         rate = rule.rate;
       }
       else if (!rule.benefit && rule.label) parts.push({t:rule.label, cls:"boost"});
@@ -743,10 +747,13 @@ function amountLabel(r, amt){
   }
   return "約"+n+"pt";
 }
+const SHOW_TOP = 3;  // お店のランキングで最初から見せる数（残りは「ほかの支払い方法」にたたむ）
 function listHtml(ranking){
   const amt = Math.max(0, Number($("#amt").value)||0);
   if (!ranking.length) return `<div class="empty">このお店で使える支払い方法が登録されていません。</div>`;
-  return ranking.map((r,i)=>{
+  const rows = ranking.map((r,i)=>{
+    // 内訳が「基本 ◯%」だけなら右の数字と同じなので出さない
+    const parts = r.parts.length===1 && /^基本 /.test(r.parts[0].t) ? [] : r.parts;
 
     const top = i===0 && !r.unsure;
     const link = sourceLink(r.src || r.m.src, "公式サイト");
@@ -757,12 +764,15 @@ function listHtml(ranking){
         <div class="mname">${esc(r.m.name)}</div>
         <div class="mkind">${esc(r.m.kind)}・${esc(r.m.point)}</div>
         ${r.how && r.how.length ? `<div class="how">${esc(r.how.join("＋"))}</div>` : ""}
-        <div class="bd">${r.parts.map(p=>`<span class="${p.cls||""}">${esc(p.t)}</span>`).join("")}</div>
-        ${r.notes.length || src ? `<details class="note"><summary>${r.notes.length?"ⓘ 条件・注意点を見る":"出典を見る"}</summary>${r.notes.map(n=>`<div>・${esc(n)}</div>`).join("")}${src}</details>` : ""}
+        ${parts.length ? `<div class="bd">${parts.map(p=>`<span class="${p.cls||""}">${esc(p.t)}</span>`).join("")}</div>` : ""}
+        ${r.notes.length || src ? `<details class="note"><summary>${r.notes.length?"条件・注意点":"出典"}</summary>${r.notes.map(n=>`<div>・${esc(n)}</div>`).join("")}${src}</details>` : ""}
       </div>
       <div class="rate"><b>${rateLabel(r)}</b><div class="pts">${amountLabel(r,amt)}</div></div>
     </div>`;
-  }).join("");
+  });
+  if (rows.length <= SHOW_TOP + 1) return rows.join("");
+  return rows.slice(0, SHOW_TOP).join("")
+    + `<details class="more-rows"><summary>ほかの支払い方法（${rows.length - SHOW_TOP}件）</summary>${rows.slice(SHOW_TOP).join("")}</details>`;
 }
 
 const NOT_REGISTERED = `<div class="banner info">支払い方法がまだ登録されていないので、すべての支払い方法で比べています。「支払い方法」タブで自分のものを選ぶと、あなた専用のランキングになります。</div>`;
@@ -955,11 +965,10 @@ function rowHtml(s, ctx="cat"){
       <button class="srow-main" data-toggle="${key}" aria-expanded="${open}">
         <span class="mname">${esc(s.name)}</span>
         <span class="srow-best">${!top ? "確認済みの払い方がありません"
-          : s.own_points && s.own_points.relative ? `1位 ${esc(top.m.name)}（ポイント率は商品ごと）`
-          : `1位 ${esc(top.m.name)} <b>${rateLabel(top)}</b>${top.upto ? `（${esc(top.upto.label)}最大${fmt(top.upto.rate)}%）` : ""}`}</span>
+          : s.own_points && s.own_points.relative ? `1位 ${esc(top.m.short||top.m.name)}（ポイント率は商品ごと）`
+          : `1位 ${esc(top.m.short||top.m.name)} <b>${rateLabel(top)}</b>${top.upto ? `（${esc(top.upto.label)}最大${fmt(top.upto.rate)}%）` : ""}`}</span>
         ${top && top.how && top.how.length ? `<span class="srow-how">${esc(top.how.join("＋"))}</span>` : ""}
         ${gain}
-        ${needDetail && !open ? `<span class="srow-cond">ⓘ 条件あり</span>` : ""}
       </button>
       ${needDetail
         ? `<button class="more" data-toggle="${key}" tabindex="-1" aria-hidden="true">${open?"閉じる":"詳細"}<span class="chev">›</span></button>`
@@ -987,18 +996,20 @@ function renderList(){
   const favs = state.favs.map(id=>STORES.find(s=>s.id===id)).filter(Boolean);
   const cats = [...new Set(STORES.map(s=>s.cat))]
     .sort((a,b)=>((CAT_ORDER.indexOf(a)+1)||99) - ((CAT_ORDER.indexOf(b)+1)||99));
+  // 選んだジャンルだけを表示する（初めは「よく行く」。よく行くお店がなければ最初のジャンル）
+  const ids = (favs.length ? ["sec-fav"] : []).concat(cats.map((c,i)=>`sec-${i}`));
+  if (!ids.includes(activeJump)) activeJump = ids[0];
   const on = id => activeJump===id ? " on" : "";
-  jump.innerHTML = (favs.length ? `<button class="fav${on("sec-fav")}" data-jump="sec-fav">★ よく行く</button>` : "")
-    + cats.map((c,i)=>`<button class="${on(`sec-${i}`).trim()}" data-jump="sec-${i}">${esc(c)}</button>`).join("");
-  if (favs.length){
+  jump.innerHTML = (favs.length ? `<button class="fav${on("sec-fav")}" data-jump="sec-fav" aria-pressed="${activeJump==="sec-fav"}">★ よく行く</button>` : "")
+    + cats.map((c,i)=>`<button class="${on(`sec-${i}`).trim()}" data-jump="sec-${i}" aria-pressed="${activeJump===`sec-${i}`}">${esc(c)}</button>`).join("");
+  if (activeJump === "sec-fav"){
     html += `<div class="card section" id="sec-fav"><h2 class="fav">★ よく行くお店</h2>${favs.map(x=>rowHtml(x,"fav")).join("")}</div>`;
   } else {
-    html += `<p class="note" style="margin:0 4px 10px">☆を押したお店は「よく行くお店」として一番上に表示されます。</p>`;
-  }
-  cats.forEach((c,i)=>{
+    if (!favs.length) html += `<p class="note" style="margin:0 4px 10px">☆を押したお店は「★ よく行く」にまとまります。</p>`;
+    const i = Number(activeJump.slice(4)), c = cats[i];
     const list = STORES.filter(s=>s.cat===c).sort((a,b)=>a.name.localeCompare(b.name,"ja"));
     html += `<div class="card section" id="sec-${i}"><h2>${esc(c)}</h2>${list.map(x=>rowHtml(x,"cat")).join("")}</div>`;
-  });
+  }
   $("#storeList").innerHTML = html;
 }
 function doSearch(){ renderList(); }
@@ -1014,6 +1025,7 @@ function storePickHtml(placeholder){
       .map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
 }
 
+let showOv = false;  // 還元率の手動入力欄（「還元率を手動で変える」で表示）
 function renderMethods(){
   const groups = [...new Set(METHODS.map(m=>m.group))];
   let html = "";
@@ -1038,11 +1050,12 @@ function renderMethods(){
       }
       html += `<div class="method">
         <input type="checkbox" data-m="${m.id}" ${on?"checked":""} aria-label="${esc(m.name)}">
-        <div class="grow"><div class="mname">${esc(m.name)}</div><div class="mkind">${esc(m.kind)}・標準 ${fmt(stdBase(m))}%</div></div>
-        ${m.id==="cash"?"":`<label class="row" style="gap:4px"><input class="ov" type="number" step="0.1" min="0" max="100" data-ov="${m.id}" placeholder="${fmt(stdBase(m))}" value="${ov!==undefined?esc(ov):""}"><span>%</span></label>`}
+        <div class="grow"><div class="mname">${esc(m.name)}</div><div class="mkind">${esc(m.kind)}・標準 ${fmt(stdBase(m))}%${!showOv && ov!==undefined && ov!=="" ? `（手動で ${esc(ov)}%）` : ""}</div></div>
+        ${m.id==="cash" || !showOv ? "" : `<label class="row" style="gap:4px"><input class="ov" type="number" step="0.1" min="0" max="100" data-ov="${m.id}" placeholder="${fmt(stdBase(m))}" value="${ov!==undefined?esc(ov):""}" aria-label="${esc(m.name)}の還元率"><span>%</span></label>`}
       </div>`;
     }
   }
+  html += `<div style="text-align:center;margin-top:6px"><button class="req-link" data-ovtoggle="1">${showOv ? "手動の入力欄を閉じる" : "還元率を手動で変える"}</button></div>`;
   $("#methodlist").innerHTML = html;
   $("#reqMethodCard").classList[REQUEST_URL ? "remove" : "add"]("hidden");
   renderPrio();
@@ -1175,11 +1188,14 @@ $("#tab-list").addEventListener("click", e=>{
       const f = nr.querySelector(".srow-main"); if (f) f.focus({preventScroll:true});
     } else keepPlace(el, renderList);
   }
-  if (ds.jump){
-    const sec = document.getElementById(ds.jump);
-    if (sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
+  if (ds.jump && ds.jump !== activeJump){
+    // ジャンルを切り替える。ボタンの位置が画面上で動かないように、一覧の先頭に合わせる
     activeJump = ds.jump;
-    document.querySelectorAll("#jump button").forEach(b=>b.classList.toggle("on", b===el));
+    const jumpX = $("#jump").scrollLeft;
+    renderList();
+    $("#jump").scrollLeft = jumpX;
+    const bar = $("#jump"), top = bar.getBoundingClientRect().top;
+    if (top < 0 || bar.offsetTop < window.scrollY) window.scrollTo({top: bar.offsetTop, behavior:"auto"});
   }
 });
 $("#methodlist").addEventListener("change", e=>{
@@ -1191,6 +1207,9 @@ $("#methodlist").addEventListener("change", e=>{
   }
   const ch = e.target.dataset.charge;
   if (ch){ state.charge[ch] = e.target.value; save(); }
+});
+$("#methodlist").addEventListener("click", e=>{
+  if (e.target.closest("[data-ovtoggle]")){ showOv = !showOv; renderMethods(); }
 });
 $("#methodlist").addEventListener("input", e=>{
   const id = e.target.dataset.ov;

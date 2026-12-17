@@ -51,7 +51,8 @@
       "official_domains": [
         "smbc-card.com"
       ],
-      "annual_fee_yen": 5500
+      "annual_fee_yen": 5500,
+      "short": "三井住友ゴールド(NL)"
     },
     {
       "id": "olive",
@@ -76,7 +77,8 @@
         "smbc-card.com",
         "smbc.co.jp"
       ],
-      "annual_fee_yen": 0
+      "annual_fee_yen": 0,
+      "short": "Olive"
     },
     {
       "id": "rakuten_card",
@@ -198,7 +200,8 @@
         "paypay-card.co.jp",
         "paypay.ne.jp"
       ],
-      "annual_fee_yen": 0
+      "annual_fee_yen": 0,
+      "short": "PayPayカード"
     },
     {
       "id": "saison_pearl",
@@ -230,7 +233,8 @@
         "period": "year",
         "yen": 300000,
         "after_rate": 0.5
-      }
+      },
+      "short": "セゾンパール"
     },
     {
       "id": "aeon_card",
@@ -272,7 +276,8 @@
         "paypay.ne.jp"
       ],
       "annual_fee_yen": 0,
-      "note": "ポイント付与（PayPayステップ）には、PayPayの本人確認（eKYC）の完了が必要です。"
+      "note": "ポイント付与（PayPayステップ）には、PayPayの本人確認（eKYC）の完了が必要です。",
+      "short": "PayPay"
     },
     {
       "id": "paypay_credit",
@@ -287,7 +292,8 @@
         "paypay.ne.jp",
         "paypay-card.co.jp"
       ],
-      "annual_fee_yen": 0
+      "annual_fee_yen": 0,
+      "short": "PayPayクレジット"
     },
     {
       "id": "rakuten_pay",
@@ -302,7 +308,8 @@
         "pay.rakuten.co.jp",
         "rakuten-card.co.jp"
       ],
-      "annual_fee_yen": 0
+      "annual_fee_yen": 0,
+      "short": "楽天ペイ"
     },
     {
       "id": "dbarai",
@@ -331,7 +338,8 @@
         "au.com",
         "aupay.auone.jp"
       ],
-      "annual_fee_yen": 0
+      "annual_fee_yen": 0,
+      "short": "au PAY"
     },
     {
       "id": "aeon_pay",
@@ -422,7 +430,8 @@
           "rakuten_ichiba",
           "yahoo"
         ]
-      }
+      },
+      "short": "Suica"
     },
     {
       "id": "edy",
@@ -589,7 +598,8 @@
         "stars": 130,
         "yen": 500,
         "label": "500円券"
-      }
+      },
+      "short": "スタバカード"
     },
     {
       "id": "kohnan_pay",
