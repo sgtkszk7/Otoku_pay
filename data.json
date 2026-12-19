@@ -478,8 +478,7 @@
           "rakuten_ichiba",
           "yahoo",
           "aeon",
-          "mybasket",
-          "yakiniku_king"
+          "mybasket"
         ]
       }
     },
@@ -524,8 +523,7 @@
           "amazon",
           "rakuten_ichiba",
           "yahoo",
-          "seven",
-          "yakiniku_king"
+          "seven"
         ]
       }
     },
@@ -568,8 +566,7 @@
           "aeon",
           "mybasket",
           "famima",
-          "lawson",
-          "yakiniku_king"
+          "lawson"
         ]
       }
     },
@@ -1427,7 +1424,7 @@
         "yakiniku-king.jp",
         "monogatari.co.jp"
       ],
-      "note": "楽天・d・Ponta・Vなどの共通ポイントは貯まりません。タッチ決済は使えず、使える支払い方法は店舗ごとに違います（iD・QUICPay・交通系ICは一部店舗のみ）。行く店舗の支払い方法は、公式サイトの店舗ページで確認してください。",
+      "note": "公式の店舗ページには、共通ポイント（楽天・d・Ponta・V）の提示やタッチ決済の記載がありません。使える支払い方法は店舗ごとに違い、iD・QUICPay・交通系ICが載っているのは一部の店舗です。AEON Payは確認した店舗ページのどれにも載っていないため、比較から外しています。行く店舗の支払い方法は、公式サイトの店舗ページで確認してください。",
       "campaigns": [
         {
           "methods": [
@@ -1437,8 +1434,8 @@
           "from": "2026-11-02",
           "through": "2026-12-25",
           "label": "PayPayクーポンあり（12/25まで）",
-          "note": "12月25日まで（早期終了あり）、PayPayアプリでクーポンを取得してから税込5,000円以上を払うと、PayPayポイントが追加でもらえます。開店〜17:59と21:00〜閉店は最大10%（1回1,000ポイント・期間2,000ポイントまで）、土日祝を除く平日は最大5%（1回500ポイント・期間1,000ポイントまで、12月分は12月1日以降に取り直しが必要）。クーポンの取得と金額の条件があるため、この分は順位の計算に入れていません。",
-          "src": "https://bestcalendar.jp/press/163190"
+          "note": "12月25日まで（早期終了あり）、PayPayアプリでクーポンを取得してから税込5,000円以上をPayPayで払うと、PayPayポイントが追加でもらえます。開店〜17:59と21:00〜閉店は最大10%（1回1,000ポイント・期間2,000ポイント・ひとり2回まで）、土日祝を除く平日は最大5%（1回500ポイント・期間1,000ポイントまで、12月分は12月1日以降に取り直しが必要）。実施していない店舗もあるので、告知ページの実施店舗一覧かクーポン画面で確認してください。クーポンの取得と金額の条件があるため、この分は順位の計算に入れていません。",
+          "src": "https://www.yakiniku-king.jp/news/6920/"
         }
       ]
     }
@@ -1662,31 +1659,26 @@
     {
       "method": "rakuten_pay",
       "store": "famima",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
       "method": "rakuten_pay",
       "store": "sukiya",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
       "method": "rakuten_pay",
       "store": "gusto",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
       "method": "rakuten_pay",
       "store": "tsuruha",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
       "method": "rakuten_pay",
       "store": "kfc",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
@@ -1710,114 +1702,114 @@
     {
       "method": "paypay",
       "store": "aeon",
-      "rate": 0.5,
       "label": "一部店舗のみ",
-      "note": "イオンでPayPayが使えるのは関東・山梨の一部店舗のみ。"
+      "note": "イオンでPayPayが使えるのは関東・山梨の一部店舗のみ。",
+      "warn": true
     },
     {
       "method": "paypay_credit",
       "store": "aeon",
-      "rate": 1.0,
       "label": "一部店舗のみ",
-      "note": "イオンでPayPayが使えるのは関東・山梨の一部店舗のみ。"
+      "note": "イオンでPayPayが使えるのは関東・山梨の一部店舗のみ。",
+      "warn": true
     },
     {
       "method": "paypay",
       "store": "muji",
-      "rate": 0.5,
       "label": "店舗による",
-      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。"
+      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。",
+      "warn": true
     },
     {
       "method": "paypay_credit",
       "store": "muji",
-      "rate": 1,
       "label": "店舗による",
-      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。"
+      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。",
+      "warn": true
     },
     {
       "method": "rakuten_pay",
       "store": "muji",
-      "rate": 1.5,
       "label": "店舗による",
-      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。"
+      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。",
+      "warn": true
     },
     {
       "method": "dbarai",
       "store": "muji",
-      "rate": 0.5,
       "label": "店舗による",
-      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。"
+      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。",
+      "warn": true
     },
     {
       "method": "aupay",
       "store": "muji",
-      "rate": 0.5,
       "label": "店舗による",
-      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。"
+      "note": "無印良品のQRコード決済は店舗によって対応が異なります（2026年3月以降、対応店舗が拡大中）。",
+      "warn": true
     },
     {
       "method": "paypay",
       "store": "joshin",
-      "rate": 0.5,
       "label": "店舗で使えるか要確認",
-      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。"
+      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。",
+      "warn": true
     },
     {
       "method": "paypay_credit",
       "store": "joshin",
-      "rate": 1,
       "label": "店舗で使えるか要確認",
-      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。"
+      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。",
+      "warn": true
     },
     {
       "method": "aupay",
       "store": "joshin",
-      "rate": 0.5,
       "label": "店舗で使えるか要確認",
-      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。"
+      "note": "ジョーシンの店舗でこの決済が使えるかは確認できていません。",
+      "warn": true
     },
     {
       "method": "smbc_nl",
       "store": "seiyu",
-      "rate": 0.5,
       "label": "タッチ決済は不可",
-      "note": "西友はクレジットカードのタッチ決済に対応していないため、7%の対象店ではありません（カードの差し込み払いは0.5%）。"
+      "note": "西友はクレジットカードのタッチ決済に対応していないため、7%の対象店ではありません（カードの差し込み払いは0.5%）。",
+      "warn": true
     },
     {
       "method": "paypay",
       "store": "saintmarc",
-      "rate": 0.5,
       "label": "一部店舗は不可",
-      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。"
+      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。",
+      "warn": true
     },
     {
       "method": "paypay_credit",
       "store": "saintmarc",
-      "rate": 1,
       "label": "一部店舗は不可",
-      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。"
+      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。",
+      "warn": true
     },
     {
       "method": "rakuten_pay",
       "store": "saintmarc",
-      "rate": 1.5,
       "label": "一部店舗は不可",
-      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。"
+      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。",
+      "warn": true
     },
     {
       "method": "dbarai",
       "store": "saintmarc",
-      "rate": 0.5,
       "label": "一部店舗は不可",
-      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。"
+      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。",
+      "warn": true
     },
     {
       "method": "aupay",
       "store": "saintmarc",
-      "rate": 0.5,
       "label": "一部店舗は不可",
-      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。"
+      "note": "サンマルクカフェの一部店舗ではQRコード決済が使えません。",
+      "warn": true
     },
     {
       "method": "smbc_nl",
@@ -1842,58 +1834,58 @@
     {
       "method": "smbc_nl",
       "store": "matsuya",
-      "rate": 0.5,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "rakuten_card",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "jcb_w",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "seven_plus",
       "store": "matsuya",
-      "rate": 0.5,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "dcard",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "paypay_card",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "aeon_card",
       "store": "matsuya",
-      "rate": 0.5,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "kohnan_card",
       "store": "matsuya",
-      "rate": 1.0,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "smbc_gold_nl",
@@ -2256,9 +2248,9 @@
     {
       "method": "rakuten_gold",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "rakuten_premium",
@@ -2295,14 +2287,13 @@
     {
       "method": "rakuten_premium",
       "store": "matsuya",
-      "rate": 1,
       "label": "一部店舗のみ",
-      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。"
+      "note": "松屋の券売機でクレジットカードが使えるのは一部店舗のみ（モバイルオーダーなら利用可）。",
+      "warn": true
     },
     {
       "method": "rakuten_pay",
       "store": "fukutaro",
-      "rate": 1.5,
       "label": "ダブルで貯まる対象店"
     },
     {
@@ -2360,74 +2351,69 @@
     {
       "method": "rakuten_card",
       "store": "amazon",
-      "rate": 1,
       "label": "",
       "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
     },
     {
       "method": "rakuten_gold",
       "store": "amazon",
-      "rate": 1,
       "label": "",
       "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
     },
     {
       "method": "rakuten_premium",
       "store": "amazon",
-      "rate": 1,
       "label": "",
       "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
     },
     {
       "method": "smbc_nl",
       "store": "yakiniku_king",
-      "rate": 0.5,
-      "override": true,
-      "label": "タッチ決済不可（カード払い0.5%）",
-      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式の店舗ページの支払い方法にタッチ決済の記載がないため、カードの差し込み（iDが載っている店舗ならiD）で払う前提です。焼肉きんぐは7%の対象店ではありません。",
+      "src": "https://www.yakiniku-king.jp/shop/10"
     },
     {
       "method": "smbc_gold_nl",
       "store": "yakiniku_king",
-      "rate": 0.5,
-      "override": true,
-      "label": "タッチ決済不可（カード払い0.5%）",
-      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式の店舗ページの支払い方法にタッチ決済の記載がないため、カードの差し込み（iDが載っている店舗ならiD）で払う前提です。焼肉きんぐは7%の対象店ではありません。",
+      "src": "https://www.yakiniku-king.jp/shop/10"
     },
     {
       "method": "olive",
       "store": "yakiniku_king",
-      "rate": 0.5,
-      "override": true,
-      "label": "タッチ決済不可（カード払い0.5%）",
-      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式の店舗ページの支払い方法にタッチ決済の記載がないため、カードの差し込み（iDが載っている店舗ならiD）で払う前提です。焼肉きんぐは7%の対象店ではありません。",
+      "src": "https://www.yakiniku-king.jp/shop/10"
     },
     {
       "method": "saison_pearl",
       "store": "yakiniku_king",
-      "rate": 2.0,
-      "label": "QUICPayは一部店舗のみ",
-      "note": "QUICPayが使える店舗は一部だけです。使えない店舗ではカード払いになり0.5%です。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "label": "QUICPay対応店のみ（ほかはカード払い0.5%）",
+      "warn": true,
+      "list_note": "QUICPay対応店のみ",
+      "note": "店舗ページにQUICPayが載っているのは一部の店舗だけです。載っていない店舗ではカード払いになり、還元率は0.5%です。",
+      "src": "https://www.yakiniku-king.jp/shop/10"
     },
     {
       "method": "suica",
       "store": "yakiniku_king",
-      "rate": 0,
-      "label": "一部店舗のみ",
-      "note": "交通系ICが使える店舗は一部だけです。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "label": "交通系IC対応店のみ",
+      "warn": true,
+      "list_note": "対応店のみ",
+      "note": "店舗ページに交通系ICが載っているのは一部の店舗だけです。",
+      "src": "https://www.yakiniku-king.jp/shop/10"
     },
     {
       "method": "rakuten_pay",
       "store": "yakiniku_king",
-      "rate": 1.5,
       "label": "",
-      "note": "楽天ペイが使えない店舗も一部あります。",
-      "src": "https://www.yakiniku-king.jp/shop/"
+      "note": "店舗ページに楽天ペイが載っていない店舗もあります（例：米子店）。",
+      "src": "https://www.yakiniku-king.jp/shop/2355/"
     }
   ],
   "not_available": {

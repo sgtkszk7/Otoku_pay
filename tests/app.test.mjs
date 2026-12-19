@@ -122,19 +122,23 @@ test("inline max-rate labels do not repeat the headline rate",()=>{
   assert.ok(!parts.some(t=>t.includes("最低")));
 });
 
-test("Yakiniku King: no touch payment, limited e-money, PayPay coupon shown only during the campaign",()=>{
-  const run=app({methods:["smbc_nl","saison_pearl","paypay","rakuten_pay","aeon_pay","edy"]});
-  const rows=d=>JSON.parse(run(`JSON.stringify(rank(shop("yakiniku_king"),activeMethods(),"${d}").map(x=>({id:x.m.id,rate:x.rate,parts:x.parts.map(p=>p.t),notes:x.notes})))`));
+test("Yakiniku King: caution-only rules keep personal rates, list notes and campaign source show",()=>{
+  const run=app({methods:["smbc_nl","saison_pearl","paypay","rakuten_pay","aeon_pay","edy"],overrides:{rakuten_pay:1.0,smbc_nl:1.2}});
+  const rows=d=>JSON.parse(run(`JSON.stringify(rank(shop("yakiniku_king"),activeMethods(),"${d}").map(x=>({id:x.m.id,rate:x.rate,unsure:x.unsure,listNote:x.listNote,campaignSrc:x.campaignSrc,parts:x.parts.map(p=>p.t),notes:x.notes})))`));
   const cur=rows("2026-12-19"), after=rows("2026-12-26");
   const get=(l,id)=>l.find(x=>x.id===id);
-  assert.equal(get(cur,"aeon_pay"),undefined);           // 使えない
-  assert.equal(get(cur,"edy"),undefined);
-  assert.equal(get(cur,"smbc_nl").rate,0.5);
-  assert.ok(get(cur,"smbc_nl").parts.includes("タッチ決済不可（カード払い0.5%）"));
+  assert.equal(get(cur,"aeon_pay"),undefined);
+  assert.equal(get(cur,"edy").unsure,true);                 // 使えるか未確認として表示
+  assert.equal(get(cur,"rakuten_pay").rate,1.0);            // 手動の1.0%を店舗ルールで上書きしない
+  assert.equal(get(cur,"smbc_nl").rate,1.2);
+  assert.ok(get(cur,"smbc_nl").parts.includes("タッチ決済の記載なし（カード払い）"));
   assert.equal(get(cur,"saison_pearl").rate,2);
+  assert.equal(get(cur,"saison_pearl").listNote,"QUICPay対応店のみ");
   assert.ok(get(cur,"paypay").parts.includes("PayPayクーポンあり（12/25まで）"));
-  assert.equal(get(cur,"paypay").rate,get(after,"paypay").rate);   // クーポンは率に入れない
+  assert.equal(get(cur,"paypay").campaignSrc,"https://www.yakiniku-king.jp/news/6920/");
+  assert.equal(get(cur,"paypay").rate,get(after,"paypay").rate);
   assert.ok(!get(after,"paypay").parts.some(t=>t.includes("クーポン")));
-  assert.ok(!get(after,"paypay").notes.some(t=>t.includes("クーポン")));
-  assert.equal(cur[0].id,"saison_pearl");
+  assert.equal(get(after,"paypay").campaignSrc,"");
+  run('state.overrides={}; state.favs=["yakiniku_king"]; renderList()');
+  assert.ok(run('document.querySelector("#storeList").innerHTML').includes("セゾンパール <b>2.0%</b><small class=\"srow-note\">（QUICPay対応店のみ）</small>"));
 });
