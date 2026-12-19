@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-17.3";
+const APP_VERSION = "2026-12-19.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -705,6 +705,12 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
       }
     }
     if (m.note) notes.push(m.note);
+    // 期間限定のキャンペーン（クーポンの取得や金額の条件があるもの）：率には入れず、期間中だけ案内する
+    for (const c of store?.campaigns || []){
+      if (c.methods?.includes(m.id) && (!c.from || c.from <= date) && c.through && date <= c.through){
+        parts.push({t:c.label, cls:"boost"}); if (c.note) notes.unshift(c.note);
+      }
+    }
     // ポイントカード提示（ネット通販以外）
     const bestPc = bestPointCard(store);
     const pcAdd = bestPc ? bestPc.rate : 0;

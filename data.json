@@ -1,8 +1,8 @@
 {
   "lookup_endpoint": "",
   "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
-  "updated": "2026-12-12",
-  "checked_label": "2026年11月確認",
+  "updated": "2026-12-19",
+  "checked_label": "2026年12月確認",
   "point_card_rate": 0.5,
   "methods": [
     {
@@ -425,7 +425,8 @@
           "muji",
           "uniqlo",
           "fukutaro",
-          "tomods"
+          "tomods",
+          "yakiniku_king"
         ],
         "no": [
           "amazon",
@@ -477,7 +478,8 @@
           "rakuten_ichiba",
           "yahoo",
           "aeon",
-          "mybasket"
+          "mybasket",
+          "yakiniku_king"
         ]
       }
     },
@@ -522,7 +524,8 @@
           "amazon",
           "rakuten_ichiba",
           "yahoo",
-          "seven"
+          "seven",
+          "yakiniku_king"
         ]
       }
     },
@@ -565,7 +568,8 @@
           "aeon",
           "mybasket",
           "famima",
-          "lawson"
+          "lawson",
+          "yakiniku_king"
         ]
       }
     },
@@ -1404,6 +1408,38 @@
       ],
       "official_domains": [
         "skylark.co.jp"
+      ]
+    },
+    {
+      "id": "yakiniku_king",
+      "name": "焼肉きんぐ",
+      "cat": "飲食",
+      "alias": [
+        "焼肉キング",
+        "焼き肉きんぐ",
+        "やきにくきんぐ",
+        "きんぐ",
+        "焼肉King",
+        "物語コーポレーション"
+      ],
+      "pc": [],
+      "official_domains": [
+        "yakiniku-king.jp",
+        "monogatari.co.jp"
+      ],
+      "note": "楽天・d・Ponta・Vなどの共通ポイントは貯まりません。タッチ決済は使えず、使える支払い方法は店舗ごとに違います（iD・QUICPay・交通系ICは一部店舗のみ）。行く店舗の支払い方法は、公式サイトの店舗ページで確認してください。",
+      "campaigns": [
+        {
+          "methods": [
+            "paypay",
+            "paypay_credit"
+          ],
+          "from": "2026-11-02",
+          "through": "2026-12-25",
+          "label": "PayPayクーポンあり（12/25まで）",
+          "note": "12月25日まで（早期終了あり）、PayPayアプリでクーポンを取得してから税込5,000円以上を払うと、PayPayポイントが追加でもらえます。開店〜17:59と21:00〜閉店は最大10%（1回1,000ポイント・期間2,000ポイントまで）、土日祝を除く平日は最大5%（1回500ポイント・期間1,000ポイントまで、12月分は12月1日以降に取り直しが必要）。クーポンの取得と金額の条件があるため、この分は順位の計算に入れていません。",
+          "src": "https://bestcalendar.jp/press/163190"
+        }
       ]
     }
   ],
@@ -2341,6 +2377,57 @@
       "rate": 1,
       "label": "",
       "note": "Mastercardブランドの楽天カードは、Amazonでの還元が0.2%です（Visa・JCB・アメックスは1%）。"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "yakiniku_king",
+      "rate": 0.5,
+      "override": true,
+      "label": "タッチ決済不可（カード払い0.5%）",
+      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
+      "src": "https://www.yakiniku-king.jp/shop/"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "yakiniku_king",
+      "rate": 0.5,
+      "override": true,
+      "label": "タッチ決済不可（カード払い0.5%）",
+      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
+      "src": "https://www.yakiniku-king.jp/shop/"
+    },
+    {
+      "method": "olive",
+      "store": "yakiniku_king",
+      "rate": 0.5,
+      "override": true,
+      "label": "タッチ決済不可（カード払い0.5%）",
+      "note": "焼肉きんぐはタッチ決済が使えないため、カードの差し込み（iD対応店ならiD）で払います。",
+      "src": "https://www.yakiniku-king.jp/shop/"
+    },
+    {
+      "method": "saison_pearl",
+      "store": "yakiniku_king",
+      "rate": 2.0,
+      "label": "QUICPayは一部店舗のみ",
+      "note": "QUICPayが使える店舗は一部だけです。使えない店舗ではカード払いになり0.5%です。",
+      "src": "https://www.yakiniku-king.jp/shop/"
+    },
+    {
+      "method": "suica",
+      "store": "yakiniku_king",
+      "rate": 0,
+      "label": "一部店舗のみ",
+      "note": "交通系ICが使える店舗は一部だけです。",
+      "src": "https://www.yakiniku-king.jp/shop/"
+    },
+    {
+      "method": "rakuten_pay",
+      "store": "yakiniku_king",
+      "rate": 1.5,
+      "label": "",
+      "note": "楽天ペイが使えない店舗も一部あります。",
+      "src": "https://www.yakiniku-king.jp/shop/"
     }
   ],
   "not_available": {
@@ -2431,6 +2518,9 @@
       "aeon_pay"
     ],
     "tomods": [
+      "aeon_pay"
+    ],
+    "yakiniku_king": [
       "aeon_pay"
     ]
   },

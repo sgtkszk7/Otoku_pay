@@ -121,3 +121,20 @@ test("inline max-rate labels do not repeat the headline rate",()=>{
   assert.ok(parts.includes("7iD登録が条件・セブン銀行引落で最大11.0%"));
   assert.ok(!parts.some(t=>t.includes("最低")));
 });
+
+test("Yakiniku King: no touch payment, limited e-money, PayPay coupon shown only during the campaign",()=>{
+  const run=app({methods:["smbc_nl","saison_pearl","paypay","rakuten_pay","aeon_pay","edy"]});
+  const rows=d=>JSON.parse(run(`JSON.stringify(rank(shop("yakiniku_king"),activeMethods(),"${d}").map(x=>({id:x.m.id,rate:x.rate,parts:x.parts.map(p=>p.t),notes:x.notes})))`));
+  const cur=rows("2026-12-19"), after=rows("2026-12-26");
+  const get=(l,id)=>l.find(x=>x.id===id);
+  assert.equal(get(cur,"aeon_pay"),undefined);           // 使えない
+  assert.equal(get(cur,"edy"),undefined);
+  assert.equal(get(cur,"smbc_nl").rate,0.5);
+  assert.ok(get(cur,"smbc_nl").parts.includes("タッチ決済不可（カード払い0.5%）"));
+  assert.equal(get(cur,"saison_pearl").rate,2);
+  assert.ok(get(cur,"paypay").parts.includes("PayPayクーポンあり（12/25まで）"));
+  assert.equal(get(cur,"paypay").rate,get(after,"paypay").rate);   // クーポンは率に入れない
+  assert.ok(!get(after,"paypay").parts.some(t=>t.includes("クーポン")));
+  assert.ok(!get(after,"paypay").notes.some(t=>t.includes("クーポン")));
+  assert.equal(cur[0].id,"saison_pearl");
+});
