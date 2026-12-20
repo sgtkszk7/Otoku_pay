@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-19.2";
+const APP_VERSION = "2026-12-20.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -440,7 +440,8 @@ function stdBase(m, date=dateJST()){
     if (typeof c?.from === "string" && typeof c.base === "number" && date >= c.from) b = c.base;
   return b;
 }
-function baseOf(m, date=dateJST()){ const o = state.overrides[m.id]; return (o!==undefined && o!=="" && !isNaN(o)) ? Number(o) : stdBase(m, date); }
+function hasOverride(m){ const o = state.overrides[m.id]; return o!==undefined && o!=="" && !isNaN(o); }
+function baseOf(m, date=dateJST()){ return hasOverride(m) ? Number(state.overrides[m.id]) : stdBase(m, date); }
 
 function usableAt(m, store){
   if (m.only_stores && (!store || !m.only_stores.includes(store.id))) return false;  // お店専用の支払い方法
@@ -578,13 +579,17 @@ function suggest(){
     const yearly = Math.round(next.total-cur.total-(m.annual_fee_yen||0));
     if (yearly < 100) continue;
     const used = comparable.map(s=>({s,gain:(next.amounts.get(s.id)||0)-(cur.amounts.get(s.id)||0)})).filter(x=>x.gain>0.5);
-    out.push({m, yearly, used});
+    out.push({m, yearly, used, caveats:next.caveats.filter(c=>c.m===m.id)});
   }
   out.sort((a,b)=>b.yearly-a.yearly);
   return {cur, curMonthly:cur.total/12, switchGain:Math.max(0,cur.total-usual.total)/12, favs, out:out.slice(0,3),
           unused:wallet.filter(m=>m.id!=="cash" && !cur.winners.has(m.id) && !cur.used.has(m.id))};
 }
 
+// 店舗によって使えないことがある支払い方法を試算に入れたときの注意（例：QUICPay対応店のみ）
+function caveatHtml(list){
+  return (list||[]).map(c=>'<div class="note">※ '+esc(c.text)+'</div>').join("");
+}
 function renderSuggest(){
   const el = $("#suggest"); if (!el) return;
   let html = "<h2>支払い方法の見直し</h2>";
@@ -596,13 +601,14 @@ function renderSuggest(){
   if (r.cur.entries.length){
     html += '<div class="total">手持ちの使い分けで月平均 約'+yenStr(r.curMonthly)+'円分（年 約'+yenStr(r.cur.total)+'円分）</div>';
     if (r.switchGain > 0.5) html += '<div class="note">いつもの払い方を変えると月平均 +約'+yenStr(r.switchGain)+'円分</div>';
+    html += caveatHtml(r.cur.caveats);
   }
   if (r.cur.omitted.length) html += '<div class="note">金額を算定できないため合計から除外：'+esc(r.cur.omitted.join("、"))+'</div>';
   html += '<h3 class="sug-title">新しく作るとおトクになる支払い方法</h3>';
   for (const o of r.out){
     html += '<div class="sug"><div class="sug-head"><b>'+esc(o.m.name)+'を追加すると</b><span class="gain">年 +約'+yenStr(o.yearly)+'円分</span></div><div class="bd">'+
       o.used.map(u=>'<span>'+esc(u.s.name)+' 年 +約'+yenStr(u.gain)+'円分</span>').join("")+'</div>'+
-      '<div class="note">年会費 '+yenStr(o.m.annual_fee_yen||0)+'円を差し引いた試算です。</div></div>';
+      '<div class="note">年会費 '+yenStr(o.m.annual_fee_yen||0)+'円を差し引いた試算です。</div>'+caveatHtml(o.caveats)+'</div>';
   }
   if (!r.out.length && r.cur.entries.length) html += '<div class="note">今の組み合わせで、よく行くお店ではほぼ最大の還元を受けられています。新しく作って年100円以上増える支払い方法はありません。</div>';
   html += '<h3 class="sug-title">よく行くお店では出番がない支払い方法</h3>';
@@ -734,7 +740,9 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
     list.push({m, rate:payRate+extra, payRate, extra, disc, starRate, parts, notes, unsure, how, upto, kind, defaultPayRate, variantRates,
       cap, afterRate:cap ? (cap.after_by_store?.[store?.id] ?? cap.after_rate)+extra : payRate+extra,
       src:(ch?.card && m.charge_rates?.[ch.card.id]?.src) || rule?.src || m.src, charger:ch?.card, campaignSrc,
-      listNote: rule && "list_note" in rule ? rule.list_note : m.list_note});
+      // 店舗ルールの注意を優先。手動で率を変えたら、標準の率の条件（「条件達成時」など）は当てはまらない
+      listNote: rule && "list_note" in rule ? rule.list_note : m.list_note && hasOverride(m) ? "自分の設定" : m.list_note,
+      estimateNote: rule?.estimate_note || ""});
 
   }
   // 条件が確認できているものを先に、その中で還元率の高い順

@@ -58,7 +58,7 @@ function allocateRewards(entries) {
       e.left -= yen; graph[e.to][e.back].left += yen;
     }
   }
-  const amounts = new Map(), used = new Set();
+  const amounts = new Map(), used = new Set(), caveats = new Map();
   let total = 0;
   for (const {entry, row, route, rate} of tracks) {
     const allocated = graph[route.to][route.back].left;
@@ -67,6 +67,9 @@ function allocateRewards(entries) {
     amounts.set(entry.s.id, (amounts.get(entry.s.id) || 0) + reward);
     total += reward; used.add(row.m.id);
     if (row.charger) used.add(row.charger.id);
+    // 対応店舗だけで使える支払い方法を割り当てたら、試算の前提として注意を返す
+    if (row.estimateNote) caveats.set(entry.s.id + ":" + row.m.id,
+      {m: row.m.id, text: entry.s.name + "の" + (row.m.short || row.m.name) + "は、" + row.estimateNote});
   }
-  return {total, amounts, used};
+  return {total, amounts, used, caveats: [...caveats.values()]};
 }

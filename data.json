@@ -1,7 +1,7 @@
 {
   "lookup_endpoint": "",
   "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "checked_label": "2026年12月確認",
   "point_card_rate": 0.5,
   "methods": [
@@ -2397,7 +2397,8 @@
       "warn": true,
       "list_note": "QUICPay対応店のみ",
       "note": "店舗ページにQUICPayが載っているのは一部の店舗だけです。載っていない店舗ではカード払いになり、還元率は0.5%です。",
-      "src": "https://www.yakiniku-king.jp/shop/10"
+      "src": "https://www.yakiniku-king.jp/shop/10",
+      "estimate_note": "QUICPay対応店で払う場合の試算です（非対応店ではカード払い0.5%）。"
     },
     {
       "method": "suica",
@@ -2406,7 +2407,8 @@
       "warn": true,
       "list_note": "対応店のみ",
       "note": "店舗ページに交通系ICが載っているのは一部の店舗だけです。",
-      "src": "https://www.yakiniku-king.jp/shop/10"
+      "src": "https://www.yakiniku-king.jp/shop/10",
+      "estimate_note": "交通系IC対応店で払う場合の試算です。"
     },
     {
       "method": "rakuten_pay",

@@ -142,3 +142,18 @@ test("Yakiniku King: caution-only rules keep personal rates, list notes and camp
   run('state.overrides={}; state.favs=["yakiniku_king"]; renderList()');
   assert.ok(run('document.querySelector("#storeList").innerHTML').includes("セゾンパール <b>2.0%</b><small class=\"srow-note\">（QUICPay対応店のみ）</small>"));
 });
+
+test("Review estimate notes store-limited methods, and a manual rate replaces the default rate's condition",()=>{
+  const run=app({methods:["saison_pearl"],favs:["yakiniku_king"],spend:{yakiniku_king:10000}});
+  assert.equal(run('suggest().cur.total'),2400);
+  assert.equal(run('JSON.stringify(suggest().cur.caveats.map(c=>c.text))'),
+    JSON.stringify(["焼肉きんぐのセゾンパールは、QUICPay対応店で払う場合の試算です（非対応店ではカード払い0.5%）。"]));
+  run('renderSuggest()');
+  assert.ok(run('document.querySelector("#suggest").innerHTML').includes("※ 焼肉きんぐのセゾンパールは、QUICPay対応店で払う場合"));
+  const r2=app({methods:["rakuten_pay"],overrides:{rakuten_pay:"1.0"}});
+  assert.equal(r2('rows("yakiniku_king").find(x=>x.m.id==="rakuten_pay").listNote'),"自分の設定");
+  const r3=app({methods:["rakuten_pay"]});
+  assert.equal(r3('rows("yakiniku_king").find(x=>x.m.id==="rakuten_pay").listNote'),"条件達成時");
+  const r4=app({methods:["saison_pearl"],overrides:{saison_pearl:"1.0"}});
+  assert.equal(r4('rows("yakiniku_king")[0].listNote'),"QUICPay対応店のみ");   // 店舗の注意は手動設定でも残す
+});
