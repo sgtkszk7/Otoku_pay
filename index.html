@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-20.1";
+const APP_VERSION = "2026-12-20.2";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -1132,13 +1132,14 @@ const yenStr = v => Math.round(v).toLocaleString();
 function favLines(s){
   const list=rank(s), top=bestOf(list), usual=usualOf(s,list);
   if (!top) return '<div class="fav-best">確認済みの払い方がありません</div>';
-  let html='<div class="fav-best">おすすめ：'+esc(top.m.name)+' '+rateLabel(top)+'</div>';
+  let html='<div class="fav-best">おすすめ：'+esc(top.m.name)+' '+rateLabel(top)+(top.listNote && !top.upto ? '<small class="srow-note">（'+esc(top.listNote)+'）</small>' : '')+'</div>';
   if (usual) html += '<div class="fav-best">いつもの払い方：'+esc(usual.label)+' '+rateLabel({...usual.row,rate:usual.rate})+'</div>';
   if (top.kind==="relative") return html+'<div class="note">商品ごとの表示率が必要なため、獲得額は未算定です。</div>';
   const estimate=simulate(activeMethods(),[s]);
   const gain=estimate.total-simulate(activeMethods(),[s],true).total;
   return html+'<div class="note">このお店だけで試算：月平均 約'+yenStr(estimate.total/12)+'円分'+
-    (usual && gain>0.5?'（いつもの払い方から +約'+yenStr(gain/12)+'円分）':'')+'</div>';
+    (usual && gain>0.5?'（いつもの払い方から +約'+yenStr(gain/12)+'円分）':'')+'</div>'+
+    estimate.caveats.map(c=>'<div class="note">※ '+esc(c.short)+'</div>').join("");
 }
 function renderFavs(){
   $("#storelist").innerHTML = STORES.map(s=>`<option value="${esc(s.name)}">`).join("");

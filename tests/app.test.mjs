@@ -157,3 +157,11 @@ test("Review estimate notes store-limited methods, and a manual rate replaces th
   const r4=app({methods:["saison_pearl"],overrides:{saison_pearl:"1.0"}});
   assert.equal(r4('rows("yakiniku_king")[0].listNote'),"QUICPay対応店のみ");   // 店舗の注意は手動設定でも残す
 });
+
+test("Favourite store estimate shows the store-limited condition too",()=>{
+  const run=app({methods:["saison_pearl"],favs:["yakiniku_king"],spend:{yakiniku_king:10000},usual:{yakiniku_king:"saison_pearl:card"}});
+  const html=run('favLines(STORES.find(s=>s.id==="yakiniku_king"))');
+  assert.ok(html.includes("（QUICPay対応店のみ）"));
+  assert.ok(html.includes("いつもの払い方から +約150円分"));
+  assert.ok(html.includes("※ セゾンパールは、QUICPay対応店で払う場合の試算です（非対応店ではカード払い0.5%）。"));
+});

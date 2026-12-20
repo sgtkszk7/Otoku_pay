@@ -69,7 +69,8 @@ function allocateRewards(entries) {
     if (row.charger) used.add(row.charger.id);
     // 対応店舗だけで使える支払い方法を割り当てたら、試算の前提として注意を返す
     if (row.estimateNote) caveats.set(entry.s.id + ":" + row.m.id,
-      {m: row.m.id, text: entry.s.name + "の" + (row.m.short || row.m.name) + "は、" + row.estimateNote});
+      {m: row.m.id, text: entry.s.name + "の" + (row.m.short || row.m.name) + "は、" + row.estimateNote,
+       short: (row.m.short || row.m.name) + "は、" + row.estimateNote});
   }
   return {total, amounts, used, caveats: [...caveats.values()]};
 }
