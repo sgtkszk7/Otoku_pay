@@ -165,3 +165,19 @@ test("Favourite store estimate shows the store-limited condition too",()=>{
   assert.ok(html.includes("いつもの払い方から +約150円分"));
   assert.ok(html.includes("※ セゾンパールは、QUICPay対応店で払う場合の試算です（非対応店ではカード払い0.5%）。"));
 });
+
+test("Karaoke chains: d point card only at Big Echo, AEON Pay excluded, touch caveat at Karaoke-kan",()=>{
+  const run=app({methods:["rakuten_card","smbc_nl","saison_pearl","aeon_pay","waon","nanaco","dbarai"],pcs:["d"]});
+  const rows=id=>JSON.parse(run(`JSON.stringify(rank(shop("${id}"),activeMethods(),"2026-12-26").map(x=>({id:x.m.id,rate:x.rate,unsure:!!x.unsure,parts:x.parts.map(p=>p.t)})))`));
+  const be=rows("big_echo"), mn=rows("manekineko"), kk=rows("karaokekan");
+  const get=(l,id)=>l.find(x=>x.id===id);
+  for (const l of [be,mn,kk]) assert.equal(get(l,"aeon_pay"),undefined);
+  assert.equal(get(be,"rakuten_card").rate,1.5);            // 楽天カード1% + dポイント提示0.5%
+  assert.equal(get(mn,"rakuten_card").rate,1);
+  assert.equal(get(be,"waon"),undefined);                    // 公式の支払い方法一覧になし
+  assert.equal(get(mn,"waon").unsure,false);
+  assert.equal(get(be,"saison_pearl").rate,2.5);
+  assert.ok(get(kk,"smbc_nl").parts.includes("タッチ決済の記載なし（カード払い）"));
+  assert.ok(!get(mn,"smbc_nl").parts.some(t=>t.includes("タッチ")));
+  assert.ok(run('CAT_ORDER.indexOf("カラオケ")')>0);
+});

@@ -1,7 +1,7 @@
 {
   "lookup_endpoint": "",
   "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
-  "updated": "2026-12-20",
+  "updated": "2026-12-26",
   "checked_label": "2026年12月確認",
   "point_card_rate": 0.5,
   "methods": [
@@ -426,7 +426,10 @@
           "uniqlo",
           "fukutaro",
           "tomods",
-          "yakiniku_king"
+          "yakiniku_king",
+          "big_echo",
+          "manekineko",
+          "karaokekan"
         ],
         "no": [
           "amazon",
@@ -471,7 +474,10 @@
           "tsuruha",
           "bic",
           "mcd",
-          "fukutaro"
+          "fukutaro",
+          "big_echo",
+          "manekineko",
+          "karaokekan"
         ],
         "no": [
           "amazon",
@@ -517,13 +523,16 @@
           "tsuruha",
           "mcd",
           "yoshinoya",
-          "fukutaro"
+          "fukutaro",
+          "manekineko",
+          "karaokekan"
         ],
         "no": [
           "amazon",
           "rakuten_ichiba",
           "yahoo",
-          "seven"
+          "seven",
+          "big_echo"
         ]
       }
     },
@@ -557,7 +566,9 @@
           "tsuruha",
           "kfc",
           "yoshinoya",
-          "fukutaro"
+          "fukutaro",
+          "manekineko",
+          "karaokekan"
         ],
         "no": [
           "amazon",
@@ -566,7 +577,8 @@
           "aeon",
           "mybasket",
           "famima",
-          "lawson"
+          "lawson",
+          "big_echo"
         ]
       }
     },
@@ -1438,6 +1450,59 @@
           "src": "https://www.yakiniku-king.jp/news/6920/"
         }
       ]
+    },
+    {
+      "id": "big_echo",
+      "name": "ビッグエコー",
+      "cat": "カラオケ",
+      "alias": [
+        "BIG ECHO",
+        "ビックエコー",
+        "びっぐえこー",
+        "第一興商"
+      ],
+      "pc": [
+        "d"
+      ],
+      "official_domains": [
+        "big-echo.jp"
+      ],
+      "src": "https://big-echo.jp/payment/",
+      "note": "dポイントカードの提示で200円（税込）につき1ポイント貯まります。ビッグエコーアプリの会員ポイント（100円で1ポイント）はどの払い方でも同じなので、比較には入れていません。イオンカード・ビューカード・エポスカード・ゆうちょ銀行のクレジットカード・JAFなどを見せると、一般室料から最大30%OFFになる優待があります（室料が対象）。支払い方法は一部の店舗で扱いがありません。"
+    },
+    {
+      "id": "manekineko",
+      "name": "カラオケまねきねこ",
+      "cat": "カラオケ",
+      "alias": [
+        "まねきねこ",
+        "招き猫",
+        "manekineko",
+        "コシダカ"
+      ],
+      "pc": [],
+      "official_domains": [
+        "karaokemanekineko.jp"
+      ],
+      "src": "https://www.karaokemanekineko.jp/locations/gunma/isesaki-shi/azuma-store/",
+      "note": "公式の店舗ページに、楽天・d・Ponta・Vなどの共通ポイントの記載はありません。公式アプリの会員ランク割引（ブロンズ5%〜ダイヤモンド30%、会計総額から）とアプリのポイント（100円で1ポイント）は、どの払い方でも同じなので比較には入れていません。使える支払い方法は、公式サイトの店舗ページの「決済詳細」で確認できます。"
+    },
+    {
+      "id": "karaokekan",
+      "name": "カラオケ館",
+      "cat": "カラオケ",
+      "alias": [
+        "カラ館",
+        "からおけかん",
+        "カラオケかん",
+        "B&V"
+      ],
+      "pc": [],
+      "official_domains": [
+        "karaokekan.jp"
+      ],
+      "src": "https://karaokekan.jp/faq",
+      "note": "公式サイトに、楽天・d・Ponta・Vなどの共通ポイントの記載はありません。公式アプリのポイント（会計の1%）はどの払い方でも同じなので、比較には入れていません。JCB・クレディセゾン・イオンカード・エポスカード・ゆうちょ銀行・JAFなどの提携先のカードや会員証を入室時に見せると、カラオケルーム料金が一般室料から30%割引になります（飲み放題コースなど併用できないプランあり）。"
     }
   ],
   "rules": [
@@ -2416,6 +2481,30 @@
       "label": "",
       "note": "店舗ページに楽天ペイが載っていない店舗もあります（例：米子店）。",
       "src": "https://www.yakiniku-king.jp/shop/2355/"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "karaokekan",
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式FAQの支払い方法にタッチ決済の記載がないため、カードの差し込み（iD）で払う前提です。",
+      "src": "https://karaokekan.jp/faq"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "karaokekan",
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式FAQの支払い方法にタッチ決済の記載がないため、カードの差し込み（iD）で払う前提です。",
+      "src": "https://karaokekan.jp/faq"
+    },
+    {
+      "method": "olive",
+      "store": "karaokekan",
+      "label": "タッチ決済の記載なし（カード払い）",
+      "warn": true,
+      "note": "公式FAQの支払い方法にタッチ決済の記載がないため、カードの差し込み（iD）で払う前提です。",
+      "src": "https://karaokekan.jp/faq"
     }
   ],
   "not_available": {
@@ -2509,6 +2598,15 @@
       "aeon_pay"
     ],
     "yakiniku_king": [
+      "aeon_pay"
+    ],
+    "big_echo": [
+      "aeon_pay"
+    ],
+    "manekineko": [
+      "aeon_pay"
+    ],
+    "karaokekan": [
       "aeon_pay"
     ]
   },

@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-20.2";
+const APP_VERSION = "2026-12-26.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -1046,7 +1046,7 @@ function renderList(){
 function doSearch(){ renderList(); }
 
 /* ============ ジャンル別のプルダウン ============ */
-const CAT_ORDER = ["コンビニ","スーパー","ドラッグストア","飲食","カフェ","家電","ホームセンター","生活雑貨","衣料品","ネット通販"];
+const CAT_ORDER = ["コンビニ","スーパー","ドラッグストア","飲食","カフェ","カラオケ","家電","ホームセンター","生活雑貨","衣料品","ネット通販"];
 function storePickHtml(placeholder){
   const cats = [...new Set(STORES.map(s=>s.cat))]
     .sort((a,b)=>((CAT_ORDER.indexOf(a)+1)||99) - ((CAT_ORDER.indexOf(b)+1)||99));
