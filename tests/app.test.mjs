@@ -203,3 +203,18 @@ test("AI result rows also floor points per component",()=>{
   const res={found:true,store_name:"テスト",methods:[{id:"edy",usable:"yes",rate:null}],point_cards:["d"],sources:[]};
   assert.equal(run(`amountLabel(rankAI(${JSON.stringify(res)})[0],1100)`),"約10pt");
 });
+
+test("PRONTO: point cards, PRONTO Money bonus variants, store-limited caveats",()=>{
+  const run=app({methods:["rakuten_pay","pronto_money","saison_pearl","smbc_nl","aeon_pay","waon"],pcs:["rakuten","d"]});
+  const rows=JSON.parse(run(`JSON.stringify(rank(shop("pronto"),activeMethods(),"2026-12-26").map(x=>({id:x.m.id,rate:x.rate,how:x.how,listNote:x.listNote,parts:x.parts.map(p=>p.t)})))`));
+  const get=id=>rows.find(x=>x.id===id);
+  assert.equal(get("aeon_pay"),undefined);
+  assert.equal(get("waon"),undefined);
+  assert.equal(rows[0].id,"pronto_money");
+  assert.equal(get("pronto_money").rate,7);                 // 6.5% + ポイントカード提示0.5%
+  assert.ok(get("pronto_money").how[0].startsWith("1万円以上ずつチャージした残高"));
+  assert.equal(get("rakuten_pay").rate,2);
+  assert.equal(get("saison_pearl").listNote,"QUICPay対応店のみ");
+  assert.ok(get("smbc_nl").parts.includes("タッチ決済は未確認"));
+  assert.equal(run('usableAt(METHODS.find(m=>m.id==="pronto_money"), shop("doutor"))'),false);
+});

@@ -429,7 +429,8 @@
           "yakiniku_king",
           "big_echo",
           "manekineko",
-          "karaokekan"
+          "karaokekan",
+          "pronto"
         ],
         "no": [
           "amazon",
@@ -477,7 +478,8 @@
           "fukutaro",
           "big_echo",
           "manekineko",
-          "karaokekan"
+          "karaokekan",
+          "pronto"
         ],
         "no": [
           "amazon",
@@ -536,7 +538,8 @@
           "rakuten_ichiba",
           "yahoo",
           "seven",
-          "big_echo"
+          "big_echo",
+          "pronto"
         ]
       }
     },
@@ -582,7 +585,8 @@
           "mybasket",
           "famima",
           "lawson",
-          "big_echo"
+          "big_echo",
+          "pronto"
         ]
       }
     },
@@ -636,6 +640,47 @@
         "hc-kohnan.com"
       ],
       "annual_fee_yen": 0
+    },
+    {
+      "id": "pronto_money",
+      "name": "プロントマネー",
+      "kind": "プリペイド（プロント専用・公式アプリ）",
+      "group": "お店専用の支払い",
+      "base": 6.5,
+      "point": "ボーナスマネー",
+      "variants": [
+        {
+          "id": "c10000",
+          "label": "1万円以上ずつチャージした残高（ボーナス7%）"
+        },
+        {
+          "id": "c5000",
+          "label": "5,000円以上ずつチャージした残高（ボーナス5%）"
+        },
+        {
+          "id": "c3000",
+          "label": "3,000円以上ずつチャージした残高（ボーナス3%）"
+        },
+        {
+          "id": "small",
+          "label": "3,000円未満ずつチャージした残高（ボーナスなし）"
+        }
+      ],
+      "variant_rates": {
+        "c5000": 4.8,
+        "c3000": 2.9,
+        "small": 0
+      },
+      "note": "プロント公式アプリのプロントマネーは、1回3,000円以上のチャージで3%、5,000円以上で5%、1万円以上で7%のボーナスマネーが付きます。ここでの還元率は支払額に対する割合です（7%なら7÷107で約6.5%）。ボーナスマネーの有効期限は、最終入金日または最終利用日から3か月です。チャージは1,000円単位で、店頭は現金、アプリからはクレジットカードでのオンラインチャージです（カードのポイントが付くかはカード会社しだいなので、試算には含めていません）。",
+      "only_stores": [
+        "pronto"
+      ],
+      "src": "https://www.pronto.co.jp/service/app.html",
+      "official_domains": [
+        "pronto.co.jp"
+      ],
+      "annual_fee_yen": 0,
+      "short": "プロントマネー"
     },
     {
       "id": "cash",
@@ -1325,6 +1370,27 @@
       "official_domains": [
         "tullys.co.jp"
       ]
+    },
+    {
+      "id": "pronto",
+      "name": "プロント",
+      "cat": "カフェ",
+      "alias": [
+        "PRONTO",
+        "ぷろんと",
+        "プロントコーポレーション",
+        "キッサカバ"
+      ],
+      "pc": [
+        "rakuten",
+        "d"
+      ],
+      "official_domains": [
+        "pronto.co.jp"
+      ],
+      "src": "https://shop.pronto.co.jp/",
+      "evidence": "docs/evidence/pronto-payments-2026-12-26.md",
+      "note": "楽天ポイントカードかdポイントカードの提示で、200円（税抜）につき1ポイント貯まります。支払い方法は公式の店舗ページで確認しました（2026年12月、PRONTO全168店舗）。店舗によって使えない支払い方法があり、クレジットカードは150店、交通系ICは155店、QUICPayは142店、PayPay・楽天ペイ・d払い・au PAYは約160店で記載があります。WAON・nanaco・AEON Payはどの店舗にも載っていません。行く店舗の「決済方法」欄も確認してください。プロントマネーのランクアップ特典（クーポン）は、プロントマネーで払った回数で決まります。"
     },
     {
       "id": "mybasket",
@@ -2510,6 +2576,48 @@
       "warn": true,
       "note": "公式FAQの支払い方法に、Visa・Mastercardなどのタッチ決済の記載がありません。カードを差し込んで払う前提です（iDでも払えます）。",
       "src": "https://karaokekan.jp/faq"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "pronto",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式の店舗ページの決済方法は「クレジット」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です（iDでも払えます）。",
+      "src": "https://shop.pronto.co.jp/"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "pronto",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式の店舗ページの決済方法は「クレジット」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です（iDでも払えます）。",
+      "src": "https://shop.pronto.co.jp/"
+    },
+    {
+      "method": "olive",
+      "store": "pronto",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式の店舗ページの決済方法は「クレジット」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です（iDでも払えます）。",
+      "src": "https://shop.pronto.co.jp/"
+    },
+    {
+      "method": "saison_pearl",
+      "store": "pronto",
+      "label": "QUICPay対応店のみ（ほかはカード払い0.5%）",
+      "warn": true,
+      "list_note": "QUICPay対応店のみ",
+      "estimate_note": "QUICPay対応店で払う場合の試算です（非対応店ではカード払い0.5%）。",
+      "note": "公式の店舗ページでQUICPayが載っているのは168店舗中142店です。載っていない店舗ではカード払いになり、還元率は0.5%です。",
+      "src": "https://shop.pronto.co.jp/"
+    },
+    {
+      "method": "suica",
+      "store": "pronto",
+      "label": "一部店舗は対象外",
+      "warn": true,
+      "note": "公式の店舗ページで交通系ICが載っているのは168店舗中155店です。",
+      "src": "https://shop.pronto.co.jp/"
     }
   ],
   "not_available": {
@@ -2612,6 +2720,9 @@
       "aeon_pay"
     ],
     "karaokekan": [
+      "aeon_pay"
+    ],
+    "pronto": [
       "aeon_pay"
     ]
   },
