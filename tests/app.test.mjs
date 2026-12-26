@@ -109,7 +109,10 @@ test("scheduled base-rate changes and store point-up days apply only from their 
   const b=d=>run(`rank(null,activeMethods(),"${d}").find(x=>x.m.id==="dcard").rate`);
   assert.equal(b("2026-12-31"),1);
   assert.equal(b("2027-01-01"),0.5);
-  assert.equal(r("mybasket","waon","2026-12-02"),1.5);   // WAON 1%＋イオンカードからのチャージ0.5%
+  assert.equal(r("mybasket","waon","2026-12-02"),1);     // 通常のイオンカードではチャージ分を自動で足さない
+  assert.equal(r("mybasket","waon","2026-12-20"),2.5);
+  run('state.charge.waon="aeon_card"');                   // イオンカードセレクトのオートチャージを選んだ場合
+  assert.equal(r("mybasket","waon","2026-12-02"),1.5);
   assert.equal(r("mybasket","waon","2026-12-20"),3);
   assert.equal(r("mybasket","aeon_card","2026-12-15"),1);
   assert.equal(r("mybasket","aeon_card","2026-12-30"),2.5);
@@ -180,4 +183,15 @@ test("Karaoke chains: d point card only at Big Echo, AEON Pay excluded, touch ca
   assert.ok(get(kk,"smbc_nl").parts.includes("タッチ決済の記載なし（カード払い）"));
   assert.ok(!get(mn,"smbc_nl").parts.some(t=>t.includes("タッチ")));
   assert.ok(run('CAT_ORDER.indexOf("カラオケ")')>0);
+});
+
+test("Points are floored per component, conditional WAON charge only when chosen",()=>{
+  const run=app({methods:["edy","waon","aeon_card"],pcs:["d"]});
+  const row=(st,id)=>`rank(shop("${st}"),activeMethods(),"2026-12-26").find(r=>r.m.id==="${id}")`;
+  assert.equal(run(`amountLabel(${row("big_echo","edy")},1100)`),"約10pt");   // Edy 5pt + dポイント提示 5pt
+  assert.equal(run(`${row("manekineko","waon")}.rate`),0.5);
+  assert.ok(run(`${row("manekineko","waon")}.notes.some(t=>t.includes("イオンカードセレクトのオートチャージの場合だけ"))`));
+  run('state.charge.waon="aeon_card"');
+  assert.equal(run(`${row("manekineko","waon")}.rate`),1);
+  assert.ok(run(`${row("manekineko","waon")}.parts.some(p=>p.t.includes("イオンカードセレクトのオートチャージ"))`));
 });

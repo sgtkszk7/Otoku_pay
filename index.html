@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-26.1";
+const APP_VERSION = "2026-12-26.2";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -495,8 +495,10 @@ function dateJST(){ return new Date(Date.now()+9*3600000).toISOString().slice(0,
 function chargeRateOf(m, c, date=dateJST()){
   const v = m.charge_rates?.[c.id];
   if (typeof v === "number") return v;
-  return v && v.from <= date && date <= v.through ? v.rate : null;
+  return v && (!v.from || v.from <= date) && (!v.through || date <= v.through) ? v.rate : null;
 }
+// 条件つきのチャージ元（WAONはイオンカードセレクトのオートチャージだけなど）：自分で選んだときだけ加算する
+const chargeCond = (m, c) => m.charge_rates?.[c.id]?.manual_only ? m.charge_rates[c.id] : null;
 function chargeSource(m, wallet, date){
   if (!m.charge) return null;
   const sel = state.charge[m.id] || "auto";
@@ -504,12 +506,12 @@ function chargeSource(m, wallet, date){
   if (sel !== "auto"){
     const c = chargeCards(wallet).find(x=>x.id===sel);  // 登録を外したカードなら「自動」に戻る
     if (c && chargeRateOf(m,c,date) === null) return {card:null, name:c.name+"（付与未確認・試算に含めません）", rate:0, auto:false};
-    if (c) return {card:c, name:c.name, rate:chargeRateOf(m,c,date), auto:false};
+    if (c) return {card:c, name:c.name+(chargeCond(m,c)?.label ? `（${chargeCond(m,c).label}）` : ""), rate:chargeRateOf(m,c,date), auto:false};
   }
   let best = null;
   for (const c of chargeCards(wallet)){
     const r = chargeRateOf(m,c,date);
-    if (r !== null && (!best || r > best.rate)) best = {card:c, name:c.name, rate:r, auto:true};
+    if (r !== null && !chargeCond(m,c) && (!best || r > best.rate)) best = {card:c, name:c.name, rate:r, auto:true};
   }
   return best;
 }
@@ -530,7 +532,7 @@ function estimatePeriods(wallet, today){
   const dateOf = d=>d.toISOString().slice(0,10);
   const changes = new Set();
   for (const m of wallet) for (const [id,v] of Object.entries(m.charge_rates || {})){
-    if (!wallet.some(x=>x.id===id) || typeof v!=="object") continue;
+    if (!wallet.some(x=>x.id===id) || typeof v!=="object" || !v.from || !v.through) continue;
     changes.add(v.from);
     changes.add(dateOf(new Date(Date.parse(v.through)+86400000)));
   }
@@ -709,6 +711,10 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
       } else {
         notes.push("付与率を確認できたチャージ元がないため、チャージ分は加算していません。");
       }
+      if (!ch?.card || ch.auto) for (const c of chargeCards(wallet)){
+        const cond = chargeCond(m,c);
+        if (cond) notes.push(`${c.name}は${cond.label}の場合だけチャージ分（${fmt(cond.rate)}%）が付くため、自動では加算していません。当てはまる場合は「支払い方法」タブのチャージ方法で選んでください。`);
+      }
     }
     if (m.note) notes.push(m.note);
     // 期間限定のキャンペーン（クーポンの取得や金額の条件があるもの）：率には入れず、期間中だけ案内する
@@ -737,7 +743,9 @@ function rank(store, wallet=activeMethods(), date=dateJST(), typical=false){
     if (disc){ parts.push({t:`${scenario.discount.label} ${fmt(disc)}%引き`, cls:"boost"}); if (scenario.discount.how) how.push(scenario.discount.how); }
     const extra = (op?.rate ?? 0) + (ch?.rate ?? 0) + pcAdd + disc + starRate;
     const cap = !rule?.override && m.cap && payRate > (m.cap.after_by_store?.[store?.id] ?? m.cap.after_rate) ? m.cap : null;
-    list.push({m, rate:payRate+extra, payRate, extra, disc, starRate, parts, notes, unsure, how, upto, kind, defaultPayRate, variantRates,
+    // ポイント数は、支払い・お店のポイント・チャージ・ポイントカード提示をそれぞれ切り捨ててから足す（合算してから切り捨てると多く見える）
+    const ptParts = [payRate, op?.rate ?? 0, ch?.rate ?? 0, pcAdd].filter(x=>x);
+    list.push({m, rate:payRate+extra, payRate, extra, disc, starRate, ptParts, parts, notes, unsure, how, upto, kind, defaultPayRate, variantRates,
       cap, afterRate:cap ? (cap.after_by_store?.[store?.id] ?? cap.after_rate)+extra : payRate+extra,
       src:(ch?.card && m.charge_rates?.[ch.card.id]?.src) || rule?.src || m.src, charger:ch?.card, campaignSrc,
       // 店舗ルールの注意を優先。手動で率を変えたら、標準の率の条件（「条件達成時」など）は当てはまらない
@@ -764,13 +772,14 @@ function amountLabel(r, amt){
   if (!amt || r.unsure || r.kind==="relative") return "";
   const n = Math.floor(amt*r.rate/100).toLocaleString();
   if (r.kind==="discount") return "約"+n+"円引き";
-  if (r.disc) return "約"+Math.floor(amt*r.disc/100).toLocaleString()+"円引き＋約"+Math.floor(amt*(r.rate-r.disc)/100).toLocaleString()+"pt";
+  const pts = r.ptParts ? r.ptParts.reduce((a,p)=>a+Math.floor(amt*p/100),0) : Math.floor(amt*(r.rate-(r.disc||0)-(r.starRate||0))/100);
+  if (r.disc) return "約"+Math.floor(amt*r.disc/100).toLocaleString()+"円引き＋約"+pts.toLocaleString()+"pt";
   if (r.starRate){
     // Starは円に直さず個数で出す（ポイント分があれば併記）
-    const pt = Math.floor(amt*(r.rate-r.starRate)/100), stars = Math.floor(amt/r.m.star_yen);
+    const pt = pts, stars = Math.floor(amt/r.m.star_yen);
     return (pt ? "約"+pt.toLocaleString()+"pt＋" : "")+"Star "+stars+"個";
   }
-  return "約"+n+"pt";
+  return "約"+pts.toLocaleString()+"pt";
 }
 const SHOW_TOP = 3;  // お店のランキングで最初から見せる数（残りは「ほかの支払い方法」にたたむ）
 const moreOpen = new Set();  // 「ほかの支払い方法」を開いているお店（金額を変えて描き直しても開いたままにする）
@@ -1068,7 +1077,7 @@ function renderMethods(){
       if (m.charge){
         const sel = state.charge[m.id] || "auto";
         const opts = [`<option value="auto" ${sel==="auto"?"selected":""}>自動（登録したカードで一番得なもの）</option>`]
-          .concat(chargeCards().map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}（${chargeRateOf(m,c)===null?"付与未確認":"チャージで"+fmt(chargeRateOf(m,c))+"%"}）</option>`))
+          .concat(chargeCards().map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}（${chargeRateOf(m,c)===null?"付与未確認":(chargeCond(m,c)?.label ? chargeCond(m,c).label+"なら" : "チャージで")+fmt(chargeRateOf(m,c))+"%"}）</option>`))
           .concat([`<option value="cash" ${sel==="cash"?"selected":""}>現金など（ポイントなし）</option>`]).join("");
         html += `<div class="method">
           <input type="checkbox" data-m="${m.id}" ${on?"checked":""} aria-label="${esc(m.name)}">
