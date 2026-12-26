@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-26.2";
+const APP_VERSION = "2026-12-26.3";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -367,7 +367,7 @@ function restore(){
     spend:(id,v)=>sids.includes(id) && validNumber(v,1e9),
     app:(id,v)=>sids.includes(id) && typeof v==="boolean",
     usual:(id,v)=>sids.includes(id) && typeof v==="string" && mids.includes(v.split(":")[0]),
-    charge:(id,v)=>METHODS.some(m=>m.id===id && m.charge) && (v==="auto" || v==="cash" || mids.includes(v)),
+    charge:(id,v)=>METHODS.some(m=>m.id===id && m.charge) && (v==="auto" || v==="cash" || mids.includes(String(v).replace(/:cond$/,""))),
     scenario:(id,v)=>STORES.find(s=>s.id===id)?.scenarios?.some(x=>x.id===v),
     ai:(id,v)=>record(v) && Number.isFinite(v.at) && v.at<=Date.now() && validAI(v.res)
   };
@@ -504,7 +504,9 @@ function chargeSource(m, wallet, date){
   const sel = state.charge[m.id] || "auto";
   if (sel === "cash") return {card:null, name:"現金など（ポイントなし）", rate:0, auto:false};
   if (sel !== "auto"){
-    const c = chargeCards(wallet).find(x=>x.id===sel);  // 登録を外したカードなら「自動」に戻る
+    // 条件つきのチャージ元は「<カード>:cond」で保存する。以前の版で保存した「<カード>」だけの値は、条件を確かめていないので「自動」扱い
+    const [selId, flag] = String(sel).split(":");
+    const c = chargeCards(wallet).find(x=>x.id===selId && (flag==="cond") === !!chargeCond(m,x));  // 登録を外したカードなら「自動」に戻る
     if (c && chargeRateOf(m,c,date) === null) return {card:null, name:c.name+"（付与未確認・試算に含めません）", rate:0, auto:false};
     if (c) return {card:c, name:c.name+(chargeCond(m,c)?.label ? `（${chargeCond(m,c).label}）` : ""), rate:chargeRateOf(m,c,date), auto:false};
   }
@@ -846,7 +848,7 @@ function rankAI(res){
     const pcs = res.point_cards.filter(p=>state.pcs.includes(p));
     let pcAdd = 0;
     if (pcs.length){ pcAdd = PC_RATE; parts.push({t:`${pcName(pcs[0])}提示 +${fmt(PC_RATE)}%`, cls:"pc"}); }
-    list.push({m, rate: rate + pcAdd, parts, notes, unsure});
+    list.push({m, rate: rate + pcAdd, ptParts:[rate, pcAdd].filter(x=>x), parts, notes, unsure});
   }
   // 使えることが確認できたものを先に、その中で還元率の高い順
   list.sort(compareRows(activeMethods()));
@@ -1077,7 +1079,7 @@ function renderMethods(){
       if (m.charge){
         const sel = state.charge[m.id] || "auto";
         const opts = [`<option value="auto" ${sel==="auto"?"selected":""}>自動（登録したカードで一番得なもの）</option>`]
-          .concat(chargeCards().map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}（${chargeRateOf(m,c)===null?"付与未確認":(chargeCond(m,c)?.label ? chargeCond(m,c).label+"なら" : "チャージで")+fmt(chargeRateOf(m,c))+"%"}）</option>`))
+          .concat(chargeCards().map(c=>{ const v = chargeCond(m,c) ? c.id+":cond" : c.id; return `<option value="${v}" ${sel===v?"selected":""}>${esc(c.name)}（${chargeRateOf(m,c)===null?"付与未確認":(chargeCond(m,c)?.label ? chargeCond(m,c).label+"なら" : "チャージで")+fmt(chargeRateOf(m,c))+"%"}）</option>`; }))
           .concat([`<option value="cash" ${sel==="cash"?"selected":""}>現金など（ポイントなし）</option>`]).join("");
         html += `<div class="method">
           <input type="checkbox" data-m="${m.id}" ${on?"checked":""} aria-label="${esc(m.name)}">

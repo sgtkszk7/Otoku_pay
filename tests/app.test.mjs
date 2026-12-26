@@ -111,7 +111,7 @@ test("scheduled base-rate changes and store point-up days apply only from their 
   assert.equal(b("2027-01-01"),0.5);
   assert.equal(r("mybasket","waon","2026-12-02"),1);     // 通常のイオンカードではチャージ分を自動で足さない
   assert.equal(r("mybasket","waon","2026-12-20"),2.5);
-  run('state.charge.waon="aeon_card"');                   // イオンカードセレクトのオートチャージを選んだ場合
+  run('state.charge.waon="aeon_card:cond"');              // イオンカードセレクトのオートチャージを選んだ場合
   assert.equal(r("mybasket","waon","2026-12-02"),1.5);
   assert.equal(r("mybasket","waon","2026-12-20"),3);
   assert.equal(r("mybasket","aeon_card","2026-12-15"),1);
@@ -191,7 +191,15 @@ test("Points are floored per component, conditional WAON charge only when chosen
   assert.equal(run(`amountLabel(${row("big_echo","edy")},1100)`),"約10pt");   // Edy 5pt + dポイント提示 5pt
   assert.equal(run(`${row("manekineko","waon")}.rate`),0.5);
   assert.ok(run(`${row("manekineko","waon")}.notes.some(t=>t.includes("イオンカードセレクトのオートチャージの場合だけ"))`));
-  run('state.charge.waon="aeon_card"');
+  run('state.charge.waon="aeon_card"');                   // 以前の版で保存した値は条件を確かめていないので「自動」扱い
+  assert.equal(run(`${row("manekineko","waon")}.rate`),0.5);
+  run('state.charge.waon="aeon_card:cond"');
   assert.equal(run(`${row("manekineko","waon")}.rate`),1);
   assert.ok(run(`${row("manekineko","waon")}.parts.some(p=>p.t.includes("イオンカードセレクトのオートチャージ"))`));
+});
+
+test("AI result rows also floor points per component",()=>{
+  const run=app({methods:["edy"],pcs:["d"]});
+  const res={found:true,store_name:"テスト",methods:[{id:"edy",usable:"yes",rate:null}],point_cards:["d"],sources:[]};
+  assert.equal(run(`amountLabel(rankAI(${JSON.stringify(res)})[0],1100)`),"約10pt");
 });
