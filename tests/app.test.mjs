@@ -211,10 +211,23 @@ test("PRONTO: point cards, PRONTO Money bonus variants, store-limited caveats",(
   assert.equal(get("aeon_pay"),undefined);
   assert.equal(get("waon"),undefined);
   assert.equal(rows[0].id,"pronto_money");
-  assert.equal(get("pronto_money").rate,7);                 // 6.5% + ポイントカード提示0.5%
+  assert.ok(Math.abs(get("pronto_money").rate-7.04206)<1e-9);  // 700÷10,700≒6.542% + ポイントカード提示0.5%
   assert.ok(get("pronto_money").how[0].startsWith("1万円以上ずつチャージした残高"));
   assert.equal(get("rakuten_pay").rate,2);
   assert.equal(get("saison_pearl").listNote,"QUICPay対応店のみ");
   assert.ok(get("smbc_nl").parts.includes("タッチ決済は未確認"));
   assert.equal(run('usableAt(METHODS.find(m=>m.id==="pronto_money"), shop("doutor"))'),false);
+});
+
+test("PRONTO amounts: tax-excluded point card units, bonus money shown as yen, caveats per method",()=>{
+  const run=app({methods:["cash","pronto_money","smbc_nl","paypay"],pcs:["rakuten"]});
+  const row=id=>`rank(shop("pronto"),activeMethods(),"2026-12-26").find(r=>r.m.id==="${id}")`;
+  assert.equal(run(`amountLabel(${row("cash")},200)`),"約0pt");          // 税抜181円 → 提示分0pt
+  assert.equal(run(`amountLabel(${row("cash")},220)`),"約1pt");          // 税抜200円 → 1pt
+  assert.equal(run(`amountLabel(${row("pronto_money")},10700)`),"ボーナス約700円分＋約48pt");  // 税抜9,727円 → 48pt
+  assert.ok(run(`${row("smbc_nl")}.parts.some(p=>p.t==="クレジットは記載のある店舗のみ")`));
+  assert.ok(run(`${row("paypay")}.parts.some(p=>p.t==="一部店舗は対象外")`));
+  assert.ok(run(`${row("pronto_money")}.parts.some(p=>p.t==="尾張一宮駅店は対象外")`));
+  const r2=app({methods:["pronto_money"],pcs:[]});
+  assert.equal(r2(`amountLabel(rank(shop("pronto"),activeMethods(),"2026-12-26")[0],10700)`),"ボーナス約700円分");
 });
