@@ -108,7 +108,7 @@ test("scheduled base-rate changes and store point-up days apply only from their 
   const r=(s,id,d)=>run(`rank(shop("${s}"),activeMethods(),"${d}").find(x=>x.m.id==="${id}").rate`);
   const b=d=>run(`rank(null,activeMethods(),"${d}").find(x=>x.m.id==="dcard").rate`);
   assert.equal(b("2026-12-31"),1);
-  assert.equal(b("2027-01-01"),0.5);
+  assert.equal(b("2027-01-03"),1); assert.equal(b("2027-01-04"),0.5);
   assert.equal(r("mybasket","waon","2026-12-02"),1);     // 通常のイオンカードではチャージ分を自動で足さない
   assert.equal(r("mybasket","waon","2026-12-20"),2.5);
   run('state.charge.waon="aeon_card:cond"');              // イオンカードセレクトのオートチャージを選んだ場合
@@ -260,14 +260,25 @@ test("Workman: card insertion wording, unusable variants hidden; dcard base chan
   const opts=JSON.parse(run(`JSON.stringify(usualOptions(shop("workman"),rank(shop("workman"))).map(o=>o.value))`));
   assert.ok(!opts.includes("smbc_nl:phone") && !opts.includes("saison_pearl:quicpay"));
   assert.ok(opts.includes("smbc_nl:card"));
-  // dカード：2026年12月は1%、2027年1月から0.5% → 月1万円で 100 + 50×11 = 650
+  // dカード：2027年1月4日から0.5%（公式で正式決定）→ 月1万円で 12月100 + 1月(3日分1%・28日分0.5%)約55 + 50×10 ≈ 655
   const r2=app({methods:["dcard"],favs:["workman"],spend:{workman:10000}});
   r2('dateJST=()=>"2026-12-27"');
-  assert.equal(r2(`Math.round(simulate(activeMethods(),[shop("workman")]).total)`),650);
+  assert.equal(r2(`Math.round(simulate(activeMethods(),[shop("workman")]).total)`),655);
   const r3=app({methods:["rakuten_card"]});
   assert.equal(r3('findStore("ＧＵ")?.id'),"gu");
   assert.notEqual(r3('findStore("GUNZE")?.id'),"gu");
   assert.equal(r3('matchStores("GUNZE").some(s=>s.id==="gu")'),false);
   assert.equal(r3('findStore("GU 渋谷店")?.id'),"gu");
   assert.equal(r3('findStore("OKストア渋谷")?.id'),"okstore");
+});
+
+test("Rakuten Pay: stores excluded from its points show 0%, partly excluded stores show a caveat",()=>{
+  const run=app({methods:["rakuten_pay","rakuten_card"]});
+  run('dateJST=()=>"2026-12-27"');
+  for (const id of ["mcd","gusto","kfc","jonathan","okstore","gu","uniqlo"]){
+    assert.equal(run(`rank(shop("${id}")).find(r=>r.m.id==="rakuten_pay").rate`),0, id);
+    assert.ok(run(`rank(shop("${id}")).find(r=>r.m.id==="rakuten_card").rate`)>=1, id);
+  }
+  assert.ok(run('JSON.stringify(shop("starbucks").caveats)').includes("ポイント対象外"));
+  assert.equal(run(`rank(shop("starbucks")).find(r=>r.m.id==="rakuten_pay").rate`),1.5);
 });
