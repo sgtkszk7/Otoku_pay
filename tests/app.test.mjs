@@ -243,10 +243,29 @@ test("Clothing: しまむら/GU/ワークマン availability, ワークマン ca
   assert.ok(get(gu,"rakuten_pay").parts.includes("一部店舗は対象外"));
   for (const id of ["paypay","rakuten_pay","suica","waon"]) assert.equal(get(wm,id),undefined);
   assert.equal(get(wm,"saison_pearl").rate,0.5);
-  assert.ok(get(wm,"saison_pearl").how[0].includes("カード払い"));
+  assert.ok(get(wm,"saison_pearl").how[0].includes("カードの差し込み"));
   assert.equal(get(wm,"smbc_nl").rate,0.5);
   assert.ok(!get(wm,"smbc_nl").how[0].includes("スマホ"));
   assert.equal(wm[0].id,"rakuten_card");
   assert.ok(run('inCat(shop("muji"),"衣料品") && inCat(shop("muji"),"生活雑貨")'));
   assert.ok(run('allCats().filter(c=>c==="衣料品").length===1'));
+});
+
+test("Workman: card insertion wording, unusable variants hidden; dcard base change in yearly estimate; search normalization",()=>{
+  const run=app({methods:["smbc_nl","saison_pearl","dcard","rakuten_gold"],favs:["workman"],spend:{workman:10000}});
+  const row=id=>`rank(shop("workman"),activeMethods(),"2026-12-27").find(r=>r.m.id==="${id}")`;
+  assert.equal(run(`${row("smbc_nl")}.how[0]`),"カードの差し込みで払う");
+  assert.equal(run(`${row("saison_pearl")}.how[0]`),"カードの差し込みで払う");
+  assert.equal(run(`${row("smbc_nl")}.kindLabel`),"クレカ（カードの差し込み）");
+  const opts=JSON.parse(run(`JSON.stringify(usualOptions(shop("workman"),rank(shop("workman"))).map(o=>o.value))`));
+  assert.ok(!opts.includes("smbc_nl:phone") && !opts.includes("saison_pearl:quicpay"));
+  assert.ok(opts.includes("smbc_nl:card"));
+  // dカード：2026年12月は1%、2027年1月から0.5% → 月1万円で 100 + 50×11 = 650
+  const r2=app({methods:["dcard"],favs:["workman"],spend:{workman:10000}});
+  r2('dateJST=()=>"2026-12-27"');
+  assert.equal(r2(`Math.round(simulate(activeMethods(),[shop("workman")]).total)`),650);
+  const r3=app({methods:["rakuten_card"]});
+  assert.equal(r3('findStore("ＧＵ")?.id'),"gu");
+  assert.notEqual(r3('findStore("GUNZE")?.id'),"gu");
+  assert.equal(r3('matchStores("GUNZE").some(s=>s.id==="gu")'),false);
 });

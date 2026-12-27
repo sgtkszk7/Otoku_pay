@@ -2786,38 +2786,50 @@
     {
       "method": "smbc_nl",
       "store": "workman",
-      "label": "スマホのタッチ決済は不可（カード払い）",
+      "label": "スマホ・カードのタッチ決済は不可",
       "warn": true,
       "variants": {
-        "phone": 0,
+        "phone": null,
         "card": 0.5
       },
       "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
-      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522",
+      "variant_labels": {
+        "card": "カードの差し込み"
+      },
+      "kind": "クレカ（カードの差し込み）"
     },
     {
       "method": "smbc_gold_nl",
       "store": "workman",
-      "label": "スマホのタッチ決済は不可（カード払い）",
+      "label": "スマホ・カードのタッチ決済は不可",
       "warn": true,
       "variants": {
-        "phone": 0,
+        "phone": null,
         "card": 0.5
       },
       "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
-      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522",
+      "variant_labels": {
+        "card": "カードの差し込み"
+      },
+      "kind": "クレカ（カードの差し込み）"
     },
     {
       "method": "olive",
       "store": "workman",
-      "label": "スマホのタッチ決済は不可（カード払い）",
+      "label": "スマホ・カードのタッチ決済は不可",
       "warn": true,
       "variants": {
-        "phone": 0,
+        "phone": null,
         "card": 0.5
       },
       "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
-      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522",
+      "variant_labels": {
+        "card": "カードの差し込み"
+      },
+      "kind": "クレカ（カードの差し込み）"
     },
     {
       "method": "saison_pearl",
@@ -2825,11 +2837,15 @@
       "label": "QUICPay不可（カード払い）",
       "warn": true,
       "variants": {
-        "quicpay": 0,
+        "quicpay": null,
         "card": 0.5
       },
       "note": "公式FAQによると、ワークマンではスマホのタッチ決済（QUICPayを含む）が使えないため、カード払いの0.5%になります（ショッピングセンター内の店舗は店舗ごとに違います）。",
-      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522",
+      "variant_labels": {
+        "card": "カードの差し込み"
+      },
+      "kind": "クレカ（カードの差し込み）"
     }
   ],
   "not_available": {
