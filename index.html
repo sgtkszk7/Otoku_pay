@@ -411,8 +411,10 @@ function storeScore(st, n){
     if (nk===n) sc=100;
     else if (nk.startsWith(n)) sc=60 + n.length;
     else if (nk.includes(n)) sc=40 + n.length;
-    // 入力の中に店名が含まれる場合：英数字だけの2文字以下の名前（GUなど）は、別の言葉（GUNZE）に含まれやすいので対象外
-    else if (n.includes(nk) && nk.length>=2 && !(nk.length<=2 && /^[a-z0-9.]+$/.test(nk))) sc=30 + nk.length;
+    // 入力の中に店名が含まれる場合：英数字だけの2文字以下の名前（GUなど）は、別の英単語（GUNZE）の一部では一致させない
+    // （「GU渋谷」のように英数字以外が続く・終わる場合は一致）
+    else if (n.includes(nk) && nk.length>=2 && (!(nk.length<=2 && /^[a-z0-9.]+$/.test(nk)) ||
+      new RegExp("(^|[^a-z0-9])"+nk.replace(".","\\.")+"($|[^a-z0-9])").test(n))) sc=30 + nk.length;
     if (sc>score) score=sc;
   }
   return score;

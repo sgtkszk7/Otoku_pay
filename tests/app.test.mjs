@@ -243,7 +243,7 @@ test("Clothing: しまむら/GU/ワークマン availability, ワークマン ca
   assert.ok(get(gu,"rakuten_pay").parts.includes("一部店舗は対象外"));
   for (const id of ["paypay","rakuten_pay","suica","waon"]) assert.equal(get(wm,id),undefined);
   assert.equal(get(wm,"saison_pearl").rate,0.5);
-  assert.ok(get(wm,"saison_pearl").how[0].includes("カードの差し込み"));
+  assert.ok(get(wm,"saison_pearl").how[0].includes("カード本体"));
   assert.equal(get(wm,"smbc_nl").rate,0.5);
   assert.ok(!get(wm,"smbc_nl").how[0].includes("スマホ"));
   assert.equal(wm[0].id,"rakuten_card");
@@ -254,9 +254,9 @@ test("Clothing: しまむら/GU/ワークマン availability, ワークマン ca
 test("Workman: card insertion wording, unusable variants hidden; dcard base change in yearly estimate; search normalization",()=>{
   const run=app({methods:["smbc_nl","saison_pearl","dcard","rakuten_gold"],favs:["workman"],spend:{workman:10000}});
   const row=id=>`rank(shop("workman"),activeMethods(),"2026-12-27").find(r=>r.m.id==="${id}")`;
-  assert.equal(run(`${row("smbc_nl")}.how[0]`),"カードの差し込みで払う");
-  assert.equal(run(`${row("saison_pearl")}.how[0]`),"カードの差し込みで払う");
-  assert.equal(run(`${row("smbc_nl")}.kindLabel`),"クレカ（カードの差し込み）");
+  assert.equal(run(`${row("smbc_nl")}.how[0]`),"カード本体で払う");
+  assert.equal(run(`${row("saison_pearl")}.how[0]`),"カード本体で払う");
+  assert.equal(run(`${row("smbc_nl")}.kindLabel`),"クレカ（カード本体で払う）");
   const opts=JSON.parse(run(`JSON.stringify(usualOptions(shop("workman"),rank(shop("workman"))).map(o=>o.value))`));
   assert.ok(!opts.includes("smbc_nl:phone") && !opts.includes("saison_pearl:quicpay"));
   assert.ok(opts.includes("smbc_nl:card"));
@@ -268,4 +268,6 @@ test("Workman: card insertion wording, unusable variants hidden; dcard base chan
   assert.equal(r3('findStore("ＧＵ")?.id'),"gu");
   assert.notEqual(r3('findStore("GUNZE")?.id'),"gu");
   assert.equal(r3('matchStores("GUNZE").some(s=>s.id==="gu")'),false);
+  assert.equal(r3('findStore("GU 渋谷店")?.id'),"gu");
+  assert.equal(r3('findStore("OKストア渋谷")?.id'),"okstore");
 });
