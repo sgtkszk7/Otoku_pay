@@ -231,3 +231,22 @@ test("PRONTO amounts: tax-excluded point card units, bonus money shown as yen, c
   const r2=app({methods:["pronto_money"],pcs:[]});
   assert.equal(r2(`amountLabel(rank(shop("pronto"),activeMethods(),"2026-12-26")[0],10700)`),"ボーナス約700円分");
 });
+
+test("Clothing: しまむら/GU/ワークマン availability, ワークマン card-only, MUJI also in 衣料品",()=>{
+  const run=app({methods:["smbc_nl","saison_pearl","paypay","rakuten_pay","aeon_pay","suica","waon","rakuten_card"]});
+  const rows=id=>JSON.parse(run(`JSON.stringify(rank(shop("${id}"),activeMethods(),"2026-12-27").map(x=>({id:x.m.id,rate:x.rate,how:x.how,parts:x.parts.map(p=>p.t)})))`));
+  const get=(l,id)=>l.find(x=>x.id===id);
+  const sh=rows("shimamura"), gu=rows("gu"), wm=rows("workman");
+  for (const l of [sh,gu,wm]) assert.equal(get(l,"aeon_pay"),undefined);
+  assert.equal(get(sh,"saison_pearl").rate,2);
+  assert.ok(get(gu,"paypay").parts.includes("テナント・駅ビル店は対象外の場合あり"));
+  assert.ok(get(gu,"rakuten_pay").parts.includes("一部店舗は対象外"));
+  for (const id of ["paypay","rakuten_pay","suica","waon"]) assert.equal(get(wm,id),undefined);
+  assert.equal(get(wm,"saison_pearl").rate,0.5);
+  assert.ok(get(wm,"saison_pearl").how[0].includes("カード払い"));
+  assert.equal(get(wm,"smbc_nl").rate,0.5);
+  assert.ok(!get(wm,"smbc_nl").how[0].includes("スマホ"));
+  assert.equal(wm[0].id,"rakuten_card");
+  assert.ok(run('inCat(shop("muji"),"衣料品") && inCat(shop("muji"),"生活雑貨")'));
+  assert.ok(run('allCats().filter(c=>c==="衣料品").length===1'));
+});

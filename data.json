@@ -1,7 +1,7 @@
 {
   "lookup_endpoint": "",
   "request_endpoint": "https://script.google.com/macros/s/AKfycbzf8MYMuz3jwxQUSlJm4a12QjkaOBvmNoLm4_KgUhkUibTM1bqSsmBtmDj0irraGGCo4w/exec",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "checked_label": "2026年12月確認",
   "point_card_rate": 0.5,
   "methods": [
@@ -430,12 +430,15 @@
           "big_echo",
           "manekineko",
           "karaokekan",
-          "pronto"
+          "pronto",
+          "shimamura",
+          "gu"
         ],
         "no": [
           "amazon",
           "rakuten_ichiba",
-          "yahoo"
+          "yahoo",
+          "workman"
         ]
       },
       "short": "Suica"
@@ -479,14 +482,17 @@
           "big_echo",
           "manekineko",
           "karaokekan",
-          "pronto"
+          "pronto",
+          "shimamura",
+          "gu"
         ],
         "no": [
           "amazon",
           "rakuten_ichiba",
           "yahoo",
           "aeon",
-          "mybasket"
+          "mybasket",
+          "workman"
         ]
       }
     },
@@ -531,7 +537,9 @@
           "yoshinoya",
           "fukutaro",
           "manekineko",
-          "karaokekan"
+          "karaokekan",
+          "shimamura",
+          "gu"
         ],
         "no": [
           "amazon",
@@ -539,7 +547,8 @@
           "yahoo",
           "seven",
           "big_echo",
-          "pronto"
+          "pronto",
+          "workman"
         ]
       }
     },
@@ -575,7 +584,9 @@
           "yoshinoya",
           "fukutaro",
           "manekineko",
-          "karaokekan"
+          "karaokekan",
+          "shimamura",
+          "gu"
         ],
         "no": [
           "amazon",
@@ -586,7 +597,8 @@
           "famima",
           "lawson",
           "big_echo",
-          "pronto"
+          "pronto",
+          "workman"
         ]
       }
     },
@@ -1245,6 +1257,9 @@
       "official_domains": [
         "muji.com",
         "ryohin-keikaku.jp"
+      ],
+      "also_cats": [
+        "衣料品"
       ]
     },
     {
@@ -1261,6 +1276,78 @@
         "uniqlo.com",
         "fastretailing.com"
       ]
+    },
+    {
+      "id": "shimamura",
+      "name": "しまむら",
+      "cat": "衣料品",
+      "alias": [
+        "ファッションセンターしまむら",
+        "シマムラ",
+        "shimamura"
+      ],
+      "pc": [],
+      "official_domains": [
+        "shimamura.gr.jp",
+        "shop-shimamura.com"
+      ],
+      "src": "https://www.shop-shimamura.com/html/faq.html?b=shimamura#shop",
+      "note": "支払い方法は公式FAQで確認しました：クレジットカード（翌月1回払いのみ）、iD・QUICPay・楽天Edy・WAON・nanaco・交通系IC、PayPay・d払い・au PAY・楽天ペイなど。AEON Payは載っていません。公式FAQの支払い方法に、楽天・d・Ponta・Vなどの共通ポイントの記載はありません。"
+    },
+    {
+      "id": "gu",
+      "name": "GU",
+      "cat": "衣料品",
+      "alias": [
+        "ジーユー",
+        "じーゆー",
+        "G.U.",
+        "ジーユ"
+      ],
+      "pc": [],
+      "official_domains": [
+        "gu-global.com"
+      ],
+      "src": "https://faq.gu-global.com/articles/Knowledge/1000006024/",
+      "note": "支払い方法は公式FAQで確認しました：クレジットカード、PayPay・楽天ペイ・d払い・au PAY・メルペイ、iD・QUICPay・楽天Edy・WAON・nanaco・交通系ICなど。iD・QUICPay・Suica・PASMOはApple Pay・Google Payでも使えます。一部のテナント・駅ビルの店舗では電子マネー・コード決済が使えない場合があり、楽天ペイは一部店舗で使えない場合があります。AEON Payは載っていません。公式FAQの支払い方法に、共通ポイントの記載はありません。",
+      "caveats": [
+        {
+          "groups": [
+            "QR・スマホ決済",
+            "電子マネー"
+          ],
+          "methods": [
+            "saison_pearl"
+          ],
+          "label": "テナント・駅ビル店は対象外の場合あり",
+          "note": "公式FAQによると、一部のテナント・駅ビルに出店している店舗では、電子マネー・コード決済（QUICPayを含む）が使えない場合があります。"
+        },
+        {
+          "methods": [
+            "rakuten_pay"
+          ],
+          "label": "一部店舗は対象外",
+          "note": "公式FAQによると、楽天ペイは一部店舗で使えない場合があります。"
+        }
+      ]
+    },
+    {
+      "id": "workman",
+      "name": "ワークマン",
+      "cat": "衣料品",
+      "alias": [
+        "WORKMAN",
+        "ワークマンプラス",
+        "ワークマン女子",
+        "#ワークマン女子",
+        "ワークマンカラーズ"
+      ],
+      "pc": [],
+      "official_domains": [
+        "workman.co.jp"
+      ],
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522",
+      "note": "公式FAQによると、現金以外で使えるのはクレジットカード（一括・リボ払い）とベイシア商品券だけです。PayPayなどのQRコード決済、Google Payなどのスマホのタッチ決済、交通系電子マネーは使えません（ショッピングセンター内の店舗は店舗ごとに違います）。共通ポイントの記載もありません。"
     },
     {
       "id": "yodobashi",
@@ -2647,6 +2734,102 @@
       "warn": true,
       "note": "公式の店舗ページで交通系ICが載っているのは168店舗中155店です。",
       "src": "https://shop.pronto.co.jp/"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "shimamura",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://www.shop-shimamura.com/html/faq.html?b=shimamura#shop"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "shimamura",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://www.shop-shimamura.com/html/faq.html?b=shimamura#shop"
+    },
+    {
+      "method": "olive",
+      "store": "shimamura",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://www.shop-shimamura.com/html/faq.html?b=shimamura#shop"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "gu",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://faq.gu-global.com/articles/Knowledge/100009030/"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "gu",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://faq.gu-global.com/articles/Knowledge/100009030/"
+    },
+    {
+      "method": "olive",
+      "store": "gu",
+      "label": "タッチ決済は未確認",
+      "warn": true,
+      "note": "公式FAQの支払い方法は「クレジットカード」とだけあり、Visa・Mastercardなどのタッチ決済に対応しているかは書かれていません。カードを差し込んで払う場合も0.5%です。（iDでも払えます）",
+      "src": "https://faq.gu-global.com/articles/Knowledge/100009030/"
+    },
+    {
+      "method": "smbc_nl",
+      "store": "workman",
+      "label": "スマホのタッチ決済は不可（カード払い）",
+      "warn": true,
+      "variants": {
+        "phone": 0,
+        "card": 0.5
+      },
+      "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+    },
+    {
+      "method": "smbc_gold_nl",
+      "store": "workman",
+      "label": "スマホのタッチ決済は不可（カード払い）",
+      "warn": true,
+      "variants": {
+        "phone": 0,
+        "card": 0.5
+      },
+      "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+    },
+    {
+      "method": "olive",
+      "store": "workman",
+      "label": "スマホのタッチ決済は不可（カード払い）",
+      "warn": true,
+      "variants": {
+        "phone": 0,
+        "card": 0.5
+      },
+      "note": "公式FAQによると、ワークマンではGoogle Payなどの非接触型IC決済が使えないため、カードを差し込んで払います（ショッピングセンター内の店舗は店舗ごとに違います）。",
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
+    },
+    {
+      "method": "saison_pearl",
+      "store": "workman",
+      "label": "QUICPay不可（カード払い）",
+      "warn": true,
+      "variants": {
+        "quicpay": 0,
+        "card": 0.5
+      },
+      "note": "公式FAQによると、ワークマンではスマホのタッチ決済（QUICPayを含む）が使えないため、カード払いの0.5%になります（ショッピングセンター内の店舗は店舗ごとに違います）。",
+      "src": "https://www.workman.co.jp/faq/category/%e5%ba%97%e8%88%97%e3%81%ab%e3%81%a4%e3%81%84%e3%81%a6#q5522"
     }
   ],
   "not_available": {
@@ -2752,6 +2935,20 @@
       "aeon_pay"
     ],
     "pronto": [
+      "aeon_pay"
+    ],
+    "shimamura": [
+      "aeon_pay"
+    ],
+    "gu": [
+      "aeon_pay"
+    ],
+    "workman": [
+      "paypay",
+      "paypay_credit",
+      "rakuten_pay",
+      "dbarai",
+      "aupay",
       "aeon_pay"
     ]
   },

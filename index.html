@@ -316,7 +316,7 @@ function loadData(d){
 }
 
 // 画面（index.html）を更新したら、この番号を変える。開いている画面より新しい版が公開されていたら「更新する」を出す
-const APP_VERSION = "2026-12-26.5";
+const APP_VERSION = "2026-12-27.1";
 const KEY = "otoku-pay-v1", DEFAULT_SPEND = 3000;
 const blankState = () => ({methods:[], overrides:{}, pcs:[], favs:[], spend:{}, app:{}, charge:{}, usual:{}, pointPrio:[], scenario:{}, ai:{}});
 let state = blankState();
@@ -1047,8 +1047,7 @@ function renderList(){
   $("#result").innerHTML = "";
   jump.classList.remove("hidden");
   const favs = state.favs.map(id=>STORES.find(s=>s.id===id)).filter(Boolean);
-  const cats = [...new Set(STORES.map(s=>s.cat))]
-    .sort((a,b)=>((CAT_ORDER.indexOf(a)+1)||99) - ((CAT_ORDER.indexOf(b)+1)||99));
+  const cats = allCats();
   // 選んだジャンルだけを表示する（初めは「よく行く」。よく行くお店がなければ最初のジャンル）
   const ids = (favs.length ? ["sec-fav"] : []).concat(cats.map((c,i)=>`sec-${i}`));
   if (!ids.includes(activeJump)) activeJump = ids[0];
@@ -1060,7 +1059,7 @@ function renderList(){
   } else {
     if (!favs.length) html += `<p class="note" style="margin:0 4px 10px">☆を押したお店は「★ よく行く」にまとまります。</p>`;
     const i = Number(activeJump.slice(4)), c = cats[i];
-    const list = STORES.filter(s=>s.cat===c).sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+    const list = STORES.filter(s=>inCat(s,c)).sort((a,b)=>a.name.localeCompare(b.name,"ja"));
     html += `<div class="card section" id="sec-${i}"><h2>${esc(c)}</h2>${list.map(x=>rowHtml(x,"cat")).join("")}</div>`;
   }
   $("#storeList").innerHTML = html;
@@ -1068,12 +1067,15 @@ function renderList(){
 function doSearch(){ renderList(); }
 
 /* ============ ジャンル別のプルダウン ============ */
+// ジャンル：cat が本来のジャンル、also_cats にあるジャンルにも表示する（無印良品を生活雑貨と衣料品の両方に出すなど）
+const inCat = (s, c) => s.cat === c || (s.also_cats || []).includes(c);
+const allCats = () => [...new Set(STORES.flatMap(s=>[s.cat, ...(s.also_cats || [])]))]
+  .sort((a,b)=>((CAT_ORDER.indexOf(a)+1)||99) - ((CAT_ORDER.indexOf(b)+1)||99));
 const CAT_ORDER = ["コンビニ","スーパー","ドラッグストア","飲食","カフェ","カラオケ","家電","ホームセンター","生活雑貨","衣料品","ネット通販"];
 function storePickHtml(placeholder){
-  const cats = [...new Set(STORES.map(s=>s.cat))]
-    .sort((a,b)=>((CAT_ORDER.indexOf(a)+1)||99) - ((CAT_ORDER.indexOf(b)+1)||99));
+  const cats = allCats();
   return `<option value="">${esc(placeholder)}</option>` + cats.map(c=>
-    `<optgroup label="${esc(c)}">${STORES.filter(s=>s.cat===c)
+    `<optgroup label="${esc(c)}">${STORES.filter(s=>inCat(s,c))
       .sort((a,b)=>a.name.localeCompare(b.name,"ja"))
       .map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
 }
